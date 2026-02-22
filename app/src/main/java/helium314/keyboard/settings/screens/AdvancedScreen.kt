@@ -48,6 +48,9 @@ import helium314.keyboard.settings.Theme
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.preferences.BackupRestorePreference
 import helium314.keyboard.settings.preferences.LoadGestureLibPreference
+import helium314.keyboard.settings.preferences.LoadSttLibPreference
+import helium314.keyboard.settings.preferences.LoadSttModelPreference
+import helium314.keyboard.settings.preferences.LoadSttOnnxLibPreference
 import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.settings.previewDark
 import androidx.core.content.edit
@@ -88,7 +91,11 @@ fun AdvancedSettingsScreen(
         R.string.settings_category_experimental,
         Settings.PREF_EMOJI_MAX_SDK,
         Settings.PREF_URL_DETECTION,
-        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_LIB else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_ONNX_LIB else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_MODEL else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_VOICE_INPUT_METHOD else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -254,6 +261,22 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.load_gesture_library, R.string.load_gesture_library_summary) {
         LoadGestureLibPreference(it)
+    },
+    Setting(context, SettingsWithoutKey.LOAD_STT_LIB, R.string.load_stt_library, R.string.load_stt_library_summary) {
+        LoadSttLibPreference(it)
+    },
+    Setting(context, SettingsWithoutKey.LOAD_STT_ONNX_LIB, R.string.load_stt_onnx_library, R.string.load_stt_onnx_library_summary) {
+        LoadSttOnnxLibPreference(it)
+    },
+    Setting(context, SettingsWithoutKey.LOAD_STT_MODEL, R.string.load_stt_model, R.string.load_stt_model_summary) {
+        LoadSttModelPreference(it)
+    },
+    Setting(context, Settings.PREF_VOICE_INPUT_METHOD, R.string.stt_voice_input_method, R.string.stt_voice_input_method_summary) {
+        val items = listOf(
+            stringResource(R.string.stt_voice_input_builtin) to "builtin",
+            stringResource(R.string.stt_voice_input_external) to "external",
+        )
+        ListPreference(it, items, "external")
     },
 )
 

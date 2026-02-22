@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.settings.preferences
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.utils.SttUtils
+import helium314.keyboard.settings.Setting
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.filePicker
+import java.io.File
+import java.io.IOException
+
+@SuppressLint("ApplySharedPref")
+@Composable
+fun LoadSttModelPreference(setting: Setting) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    val modelDir = File(ctx.filesDir?.absolutePath + File.separator + SttUtils.STT_MODEL_DIR)
+    val modelExists = modelDir.isDirectory && modelDir.listFiles()?.isNotEmpty() == true
+
+    val launcher = filePicker { uri ->
+        try {
+            if (!modelDir.exists()) modelDir.mkdirs()
+            // Use the URI's last path segment as filename, fallback to "model"
+            val fileName = uri.lastPathSegment?.substringAfterLast('/') ?: "model"
+            val destFile = File(modelDir, fileName)
+            val tmpFile = File(ctx.filesDir.absolutePath + File.separator + "tmpsttmodel")
+            FileUtils.copyContentUriToNewFile(uri, ctx, tmpFile)
+            destFile.delete()
+            tmpFile.copyTo(destFile)
+            tmpFile.delete()
+        } catch (_: IOException) { }
+    }
+
+    Preference(
+        name = setting.title,
+        description = if (modelExists) stringResource(R.string.stt_model_loaded, SttUtils.getModelFileSizeMb())
+            else null,
+        onClick = { showDialog = true }
+    )
+
+    if (showDialog) {
+        ConfirmationDialog(
+            onDismissRequest = { showDialog = false },
+            onConfirmed = {
+                showDialog = false
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                launcher.launch(intent)
+            },
+            confirmButtonText = stringResource(R.string.stt_model_button_load),
+            title = { Text(stringResource(R.string.load_stt_model)) },
+            content = { Text(stringResource(R.string.load_stt_model_message)) },
+            neutralButtonText = if (modelExists) stringResource(R.string.stt_model_button_delete) else null,
+            onNeutral = {
+                modelDir.deleteRecursively()
+                showDialog = false
+            }
+        )
+    }
+}
