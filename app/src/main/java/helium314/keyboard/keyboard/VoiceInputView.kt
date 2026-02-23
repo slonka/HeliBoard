@@ -12,8 +12,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.stt.SttManager
 
 class VoiceInputView @JvmOverloads constructor(
@@ -32,13 +34,31 @@ class VoiceInputView @JvmOverloads constructor(
 
     private val handler = Handler(Looper.getMainLooper())
     private var polling = false
+    private var silenceMs = 0L
+    private var silenceTimeoutMs = 0L
+
+    companion object {
+        private const val POLL_INTERVAL_MS = 50L
+        private const val SILENCE_THRESHOLD = 0.05f
+    }
 
     private val pollAmplitude = object : Runnable {
         override fun run() {
             if (!polling) return
             val amp = SttManager.getAmplitude()
             waveformView.addAmplitude(amp)
-            handler.postDelayed(this, 50) // ~20fps
+            if (silenceTimeoutMs > 0) {
+                if (amp < SILENCE_THRESHOLD) {
+                    silenceMs += POLL_INTERVAL_MS
+                    if (silenceMs >= silenceTimeoutMs) {
+                        onStopClicked?.invoke()
+                        return
+                    }
+                } else {
+                    silenceMs = 0L
+                }
+            }
+            handler.postDelayed(this, POLL_INTERVAL_MS)
         }
     }
 
@@ -133,6 +153,10 @@ class VoiceInputView @JvmOverloads constructor(
 
     private fun startAmplitudePolling() {
         polling = true
+        silenceMs = 0L
+        val timeoutSec = context.prefs().getInt(
+            Settings.PREF_STT_SILENCE_TIMEOUT, Defaults.PREF_STT_SILENCE_TIMEOUT)
+        silenceTimeoutMs = timeoutSec * 1000L
         handler.post(pollAmplitude)
     }
 

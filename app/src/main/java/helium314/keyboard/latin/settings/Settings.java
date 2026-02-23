@@ -189,6 +189,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_STT_LIBRARY_CHECKSUM = "stt_lib_checksum";
     public static final String PREF_VOICE_INPUT_METHOD = "voice_input_method";
     public static final String PREF_STT_LIVE_TRANSCRIPTION = "stt_live_transcription";
+    public static final String PREF_STT_SILENCE_TIMEOUT = "stt_silence_timeout";
     public static final String PREF_SAVE_SUBTYPE_PER_APP = "save_subtype_per_app";
     public static final String PREF_SAVED_APP_SUBTYPE_PREFIX = "saved_app_subtype_";
 

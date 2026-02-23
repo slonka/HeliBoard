@@ -91,9 +91,11 @@ fun AdvancedSettingsScreen(
         Settings.PREF_EMOJI_MAX_SDK,
         Settings.PREF_URL_DETECTION,
         if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") R.string.settings_category_stt else null,
         if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_PACKAGE else null,
         if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_VOICE_INPUT_METHOD else null,
         if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_LIVE_TRANSCRIPTION else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_SILENCE_TIMEOUT else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -272,6 +274,19 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_STT_LIVE_TRANSCRIPTION, R.string.stt_live_transcription, R.string.stt_live_transcription_summary) {
         SwitchPreference(it, Defaults.PREF_STT_LIVE_TRANSCRIPTION)
+    },
+    Setting(context, Settings.PREF_STT_SILENCE_TIMEOUT, R.string.stt_silence_timeout, R.string.stt_silence_timeout_summary) {
+        SliderPreference(
+            name = it.title,
+            key = it.key,
+            default = Defaults.PREF_STT_SILENCE_TIMEOUT,
+            range = 0f..15f,
+            stepSize = 1,
+            description = { v: Int ->
+                if (v == 0) "Off"
+                else "$v s"
+            }
+        )
     },
 )
 
