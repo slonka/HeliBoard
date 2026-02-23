@@ -256,6 +256,13 @@
     <string name="stt_model_button_load">Load model</string>
     <string name="stt_model_button_delete">Delete model</string>
     <string name="stt_download_link">Download files</string>
+    <string name="load_stt_package">Import STT package</string>
+    <string name="load_stt_package_summary">Import a zip file with STT library and model</string>
+    <string name="load_stt_package_message">Select a .zip file containing libtranscribe.so, libonnxruntime.so, and model files.\n\nThe app will restart after import.</string>
+    <string name="stt_package_loaded">STT ready</string>
+    <string name="stt_package_button_load">Import</string>
+    <string name="stt_package_button_delete">Delete all STT files</string>
+    <string name="stt_package_error_title">Import failed</string>
     <string name="stt_listening">Listening\u2026</string>
     <string name="stt_transcribing">Transcribing\u2026</string>
     <string name="stt_cancel">Cancel</string>
