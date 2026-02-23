@@ -2,6 +2,8 @@
 package helium314.keyboard.keyboard
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.View
 import android.widget.ImageButton
@@ -12,6 +14,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
+import helium314.keyboard.stt.SttManager
 
 class VoiceInputView @JvmOverloads constructor(
     context: Context,
@@ -25,6 +28,19 @@ class VoiceInputView @JvmOverloads constructor(
     private lateinit var stopButton: ImageButton
     private lateinit var redoButton: ImageButton
     private lateinit var transcriptionScroll: ScrollView
+    private lateinit var waveformView: WaveformView
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var polling = false
+
+    private val pollAmplitude = object : Runnable {
+        override fun run() {
+            if (!polling) return
+            val amp = SttManager.getAmplitude()
+            waveformView.addAmplitude(amp)
+            handler.postDelayed(this, 50) // ~20fps
+        }
+    }
 
     var onStopClicked: (() -> Unit)? = null
     var onCancelClicked: (() -> Unit)? = null
@@ -38,6 +54,7 @@ class VoiceInputView @JvmOverloads constructor(
         stopButton = findViewById(R.id.voice_stop_button)
         redoButton = findViewById(R.id.voice_redo_button)
         transcriptionScroll = findViewById(R.id.voice_transcription_scroll)
+        waveformView = findViewById(R.id.voice_waveform)
 
         cancelButton.setOnClickListener { onCancelClicked?.invoke() }
         stopButton.setOnClickListener { onStopClicked?.invoke() }
@@ -52,6 +69,7 @@ class VoiceInputView @JvmOverloads constructor(
         listOf(cancelButton, stopButton, redoButton).forEach {
             if (it.drawable != null) colors.setColor(it, ColorType.TOOL_BAR_KEY)
         }
+        waveformView.setBarColor(colors.get(ColorType.KEY_HINT_TEXT))
     }
 
     fun setupSize() {
@@ -68,9 +86,13 @@ class VoiceInputView @JvmOverloads constructor(
         stopButton.visibility = View.VISIBLE
         cancelButton.visibility = View.VISIBLE
         redoButton.visibility = View.GONE
+        waveformView.clear()
+        waveformView.visibility = View.VISIBLE
+        startAmplitudePolling()
     }
 
     fun showTranscribing() {
+        stopAmplitudePolling()
         statusText.text = context.getString(R.string.stt_transcribing)
         stopButton.visibility = View.GONE
         cancelButton.visibility = View.VISIBLE
@@ -78,19 +100,23 @@ class VoiceInputView @JvmOverloads constructor(
     }
 
     fun showResult(text: String) {
+        stopAmplitudePolling()
         transcriptionText.text = text
         statusText.text = ""
         stopButton.visibility = View.GONE
         cancelButton.visibility = View.VISIBLE
         redoButton.visibility = View.VISIBLE
+        waveformView.visibility = View.GONE
     }
 
     fun showError(message: String) {
+        stopAmplitudePolling()
         transcriptionText.text = ""
         statusText.text = message
         stopButton.visibility = View.GONE
         cancelButton.visibility = View.VISIBLE
         redoButton.visibility = View.VISIBLE
+        waveformView.visibility = View.GONE
     }
 
     fun updatePartialResult(text: String) {
@@ -99,7 +125,24 @@ class VoiceInputView @JvmOverloads constructor(
     }
 
     fun reset() {
+        stopAmplitudePolling()
         transcriptionText.text = ""
         statusText.text = ""
+        waveformView.clear()
+    }
+
+    private fun startAmplitudePolling() {
+        polling = true
+        handler.post(pollAmplitude)
+    }
+
+    private fun stopAmplitudePolling() {
+        polling = false
+        handler.removeCallbacks(pollAmplitude)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        stopAmplitudePolling()
     }
 }

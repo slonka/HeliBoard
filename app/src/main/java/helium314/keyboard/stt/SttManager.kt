@@ -177,6 +177,11 @@ object SttManager {
         }
     }
 
+    fun getAmplitude(): Float {
+        if (state != SttState.RECORDING || engineHandle == 0L) return 0f
+        return try { SttJniBridge.getAudioAmplitude(engineHandle) } catch (_: Exception) { 0f }
+    }
+
     fun release() {
         pollingJob?.cancel()
         pollingJob = null

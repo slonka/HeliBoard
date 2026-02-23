@@ -30,4 +30,7 @@ object SttJniBridge {
 
     /** Check if the loaded engine supports streaming/partial results. */
     external fun supportsStreaming(handle: Long): Boolean
+
+    /** Get RMS amplitude of recent audio (0.0 to 1.0) for waveform visualization. */
+    external fun getAudioAmplitude(handle: Long): Float
 }
