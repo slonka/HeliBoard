@@ -4,16 +4,29 @@ package helium314.keyboard.settings.preferences
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.SttUtils
@@ -102,7 +115,7 @@ fun LoadSttLibPreference(setting: Setting) {
             },
             confirmButtonText = stringResource(R.string.load_stt_library_button_load),
             title = { Text(stringResource(R.string.load_stt_library)) },
-            content = { Text(stringResource(R.string.load_stt_library_message, abi)) },
+            content = { DownloadLinkContent(stringResource(R.string.load_stt_library_message, abi), Links.STT_LIB_DOWNLOAD) },
             neutralButtonText = if (sttLibFile.exists()) stringResource(R.string.load_stt_library_button_delete) else null,
             onNeutral = {
                 sttLibFile.delete()
@@ -167,12 +180,28 @@ fun LoadSttOnnxLibPreference(setting: Setting) {
             },
             confirmButtonText = stringResource(R.string.load_stt_library_button_load),
             title = { Text(stringResource(R.string.load_stt_onnx_library)) },
-            content = { Text(stringResource(R.string.load_stt_onnx_library_message, abi)) },
+            content = { DownloadLinkContent(stringResource(R.string.load_stt_onnx_library_message, abi), Links.STT_LIB_DOWNLOAD) },
             neutralButtonText = if (onnxLibFile.exists()) stringResource(R.string.load_stt_library_button_delete) else null,
             onNeutral = {
                 onnxLibFile.delete()
                 Runtime.getRuntime().exit(0)
             }
         )
+    }
+}
+
+@Composable
+private fun DownloadLinkContent(message: String, url: String) {
+    val linkColor = MaterialTheme.colorScheme.primary
+    val linkStyle = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
+    Column {
+        Text(message)
+        Spacer(Modifier.height(8.dp))
+        val annotated = buildAnnotatedString {
+            withLink(LinkAnnotation.Url(url, linkStyle)) {
+                append(stringResource(R.string.stt_download_link))
+            }
+        }
+        Text(text = annotated, style = MaterialTheme.typography.bodyMedium)
     }
 }

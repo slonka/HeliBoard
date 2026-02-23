@@ -255,6 +255,7 @@
     <string name="stt_model_loaded">Model loaded (%s MB)</string>
     <string name="stt_model_button_load">Load model</string>
     <string name="stt_model_button_delete">Delete model</string>
+    <string name="stt_download_link">Download files</string>
     <string name="stt_listening">Listening\u2026</string>
     <string name="stt_transcribing">Transcribing\u2026</string>
     <string name="stt_cancel">Cancel</string>

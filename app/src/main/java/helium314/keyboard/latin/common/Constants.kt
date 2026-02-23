@@ -13,6 +13,9 @@ object Links {
     const val WIKI_URL = "$GITHUB/wiki"
     const val CUSTOM_LAYOUTS = "$GITHUB/discussions/categories/custom-layout"
     const val CUSTOM_COLORS = "$GITHUB/discussions/categories/custom-colors"
+    // TODO: update these URLs once the files are hosted
+    const val STT_LIB_DOWNLOAD = "https://github.com/slonka/heliboard-stt/releases/latest"
+    const val STT_MODEL_DOWNLOAD = "https://github.com/slonka/heliboard-stt/releases/latest"
 }
 
 val combiningRange = 0x300..0x35b
