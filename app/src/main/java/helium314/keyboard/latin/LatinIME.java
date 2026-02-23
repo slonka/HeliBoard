@@ -704,10 +704,10 @@ public class LatinIME extends InputMethodService implements
         voiceView.setOnRedoClicked(() -> {
             SttManager.INSTANCE.cancelRecording();
             voiceView.showRecording();
-            SttManager.INSTANCE.startRecording(createSttCallback(voiceView));
+            SttManager.INSTANCE.startRecording(createSttCallback(voiceView), LatinIME.this);
             return null;
         });
-        SttManager.INSTANCE.startRecording(createSttCallback(voiceView));
+        SttManager.INSTANCE.startRecording(createSttCallback(voiceView), this);
     }
 
     private SttCallback createSttCallback(final VoiceInputView voiceView) {

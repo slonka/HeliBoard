@@ -53,6 +53,7 @@ import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.settings.previewDark
 import androidx.core.content.edit
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.SttUtils
 import helium314.keyboard.latin.utils.getActivity
 
 @Composable
@@ -92,6 +93,7 @@ fun AdvancedSettingsScreen(
         if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null,
         if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_PACKAGE else null,
         if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_VOICE_INPUT_METHOD else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_LIVE_TRANSCRIPTION else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -266,7 +268,10 @@ fun createAdvancedSettings(context: Context) = listOf(
             stringResource(R.string.stt_voice_input_builtin) to "builtin",
             stringResource(R.string.stt_voice_input_external) to "external",
         )
-        ListPreference(it, items, "external")
+        ListPreference(it, items, if (SttUtils.isSTTAvailable()) "builtin" else "external")
+    },
+    Setting(context, Settings.PREF_STT_LIVE_TRANSCRIPTION, R.string.stt_live_transcription, R.string.stt_live_transcription_summary) {
+        SwitchPreference(it, Defaults.PREF_STT_LIVE_TRANSCRIPTION)
     },
 )
 

@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.stt
 
+import android.content.Context
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SttUtils
+import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,7 +35,7 @@ interface SttCallback {
 
 object SttManager {
     private const val TAG = "SttManager"
-    private const val PARTIAL_RESULT_POLL_MS = 500L
+    private const val PARTIAL_RESULT_POLL_MS = 2000L
 
     var state: SttState = SttState.UNINITIALIZED
         private set
@@ -71,8 +75,10 @@ object SttManager {
         }
     }
 
-    fun startRecording(cb: SttCallback) {
+    fun startRecording(cb: SttCallback, context: Context) {
         callback = cb
+        val liveTranscription = context.prefs().getBoolean(
+            Settings.PREF_STT_LIVE_TRANSCRIPTION, Defaults.PREF_STT_LIVE_TRANSCRIPTION)
         if (state == SttState.UNINITIALIZED || state == SttState.ERROR) {
             initEngine()
         }
@@ -86,17 +92,17 @@ object SttManager {
                     waited += 100
                 }
                 if (state == SttState.READY) {
-                    withContext(Dispatchers.Main) { doStartRecording() }
+                    withContext(Dispatchers.Main) { doStartRecording(liveTranscription) }
                 } else {
                     cb.onError("Engine not ready (state: $state)")
                 }
             }
             return
         }
-        doStartRecording()
+        doStartRecording(liveTranscription)
     }
 
-    private fun doStartRecording() {
+    private fun doStartRecording(liveTranscription: Boolean) {
         if (engineHandle == 0L) {
             callback?.onError("No engine handle")
             return
@@ -115,8 +121,8 @@ object SttManager {
             }
         }
 
-        // Start polling for partial results if supported
-        if (supportsStreaming) {
+        // Start polling for partial results if supported and enabled
+        if (supportsStreaming && liveTranscription) {
             pollingJob = scope.launch {
                 while (isActive && state == SttState.RECORDING) {
                     delay(PARTIAL_RESULT_POLL_MS)

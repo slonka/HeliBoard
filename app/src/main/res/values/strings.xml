@@ -263,6 +263,9 @@
     <string name="stt_package_button_load">Import</string>
     <string name="stt_package_button_delete">Delete all STT files</string>
     <string name="stt_package_error_title">Import failed</string>
+    <string name="stt_importing_title">Importing STT package</string>
+    <string name="stt_importing_starting">Starting\u2026</string>
+    <string name="stt_delete_confirm_message">This will delete all STT files and restart the app.</string>
     <string name="stt_listening">Listening\u2026</string>
     <string name="stt_transcribing">Transcribing\u2026</string>
     <string name="stt_cancel">Cancel</string>
@@ -272,6 +275,8 @@
     <string name="stt_voice_input_method_summary">Choose how voice input is handled</string>
     <string name="stt_voice_input_builtin">Built-in STT</string>
     <string name="stt_voice_input_external">External voice IME</string>
+    <string name="stt_live_transcription">Live transcription</string>
+    <string name="stt_live_transcription_summary">Show partial results while recording</string>
     <!-- Preferences item for inserting space after punctuation -->
     <string name="autospace_after_punctuation">Autospace after punctuation</string>
     <!-- Description for "autospace_after_punctuation" setting -->

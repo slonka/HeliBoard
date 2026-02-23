@@ -49,9 +49,9 @@ class VoiceInputView @JvmOverloads constructor(
         colors.setBackground(this, ColorType.MAIN_BACKGROUND)
         transcriptionText.setTextColor(colors.get(ColorType.KEY_TEXT))
         statusText.setTextColor(colors.get(ColorType.KEY_HINT_TEXT))
-        colors.setColor(cancelButton, ColorType.TOOL_BAR_KEY)
-        colors.setColor(stopButton, ColorType.TOOL_BAR_KEY)
-        colors.setColor(redoButton, ColorType.TOOL_BAR_KEY)
+        listOf(cancelButton, stopButton, redoButton).forEach {
+            if (it.drawable != null) colors.setColor(it, ColorType.TOOL_BAR_KEY)
+        }
     }
 
     fun setupSize() {
