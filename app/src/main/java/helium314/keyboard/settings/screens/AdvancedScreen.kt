@@ -43,11 +43,13 @@ import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.preferences.BackupRestorePreference
 import helium314.keyboard.settings.preferences.LoadGestureLibPreference
+import helium314.keyboard.settings.preferences.LoadSttPackagePreference
 import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.latin.utils.previewDark
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.SttUtils
 import helium314.keyboard.latin.utils.getActivity
 
 @Composable
@@ -89,7 +91,13 @@ fun AdvancedSettingsScreen(
         Settings.PREF_EMOJI_MAX_SDK,
         Settings.PREF_URL_DETECTION,
         Settings.PREF_ENABLE_HARDWARE_KEYBOARD,
-        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_GESTURE_LIB else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") R.string.settings_category_stt else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") SettingsWithoutKey.LOAD_STT_PACKAGE else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_VOICE_INPUT_METHOD else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_LIVE_TRANSCRIPTION else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_SILENCE_TIMEOUT else null,
+        if (BuildConfig.BUILD_TYPE != "nouserlib") Settings.PREF_STT_CLEANUP_SERVER_URL else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -284,6 +292,35 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.load_gesture_library, R.string.load_gesture_library_summary) {
         LoadGestureLibPreference(it)
+    },
+    Setting(context, SettingsWithoutKey.LOAD_STT_PACKAGE, R.string.load_stt_package, R.string.load_stt_package_summary) {
+        LoadSttPackagePreference(it)
+    },
+    Setting(context, Settings.PREF_VOICE_INPUT_METHOD, R.string.stt_voice_input_method, R.string.stt_voice_input_method_summary) {
+        val items = listOf(
+            stringResource(R.string.stt_voice_input_builtin) to "builtin",
+            stringResource(R.string.stt_voice_input_external) to "external",
+        )
+        ListPreference(it, items, if (SttUtils.isSTTAvailable()) "builtin" else "external")
+    },
+    Setting(context, Settings.PREF_STT_LIVE_TRANSCRIPTION, R.string.stt_live_transcription, R.string.stt_live_transcription_summary) {
+        SwitchPreference(it, Defaults.PREF_STT_LIVE_TRANSCRIPTION)
+    },
+    Setting(context, Settings.PREF_STT_SILENCE_TIMEOUT, R.string.stt_silence_timeout, R.string.stt_silence_timeout_summary) {
+        SliderPreference(
+            name = it.title,
+            key = it.key,
+            default = Defaults.PREF_STT_SILENCE_TIMEOUT,
+            range = 0f..15f,
+            stepSize = 1,
+            description = { v: Int ->
+                if (v == 0) "Off"
+                else "$v s"
+            }
+        )
+    },
+    Setting(context, Settings.PREF_STT_CLEANUP_SERVER_URL, R.string.stt_cleanup_server, R.string.stt_cleanup_server_summary) {
+        TextInputPreference(it, Defaults.PREF_STT_CLEANUP_SERVER_URL)
     },
 )
 

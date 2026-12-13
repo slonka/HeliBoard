@@ -265,6 +265,52 @@
     <string name="load_gesture_library_button_load">Load library</string>
     <!-- Button text for deleting gesture library -->
     <string name="load_gesture_library_button_delete">Delete library</string>
+    <!-- STT (Speech-to-Text) -->
+    <string name="load_stt_library">Load STT library</string>
+    <string name="load_stt_library_summary">Provide a native library to enable speech-to-text</string>
+    <string name="load_stt_library_message">You will need the transcribe library for \'%s\'. Incompatible libraries may crash when using voice input.
+        \n\nWarning: loading external code can be a security risk. Only use a library from a source you trust.</string>
+    <string name="load_stt_library_button_load">Load library</string>
+    <string name="load_stt_library_button_delete">Delete library</string>
+    <string name="stt_library_loaded">Library loaded</string>
+    <string name="stt_library_confirm_load">Load this STT library for \'%s\'?</string>
+    <string name="load_stt_onnx_library">Load ONNX Runtime library</string>
+    <string name="load_stt_onnx_library_summary">Provide libonnxruntime.so (required for some STT models)</string>
+    <string name="load_stt_onnx_library_message">You will need the ONNX Runtime library for \'%s\'.</string>
+    <string name="stt_onnx_library_loaded">Library loaded</string>
+    <string name="load_stt_model">Load STT model</string>
+    <string name="load_stt_model_summary">Provide a model file for speech-to-text</string>
+    <string name="load_stt_model_message">Select a model file (GGML, ONNX, etc.). The file will be copied to internal storage.</string>
+    <string name="stt_model_loaded">Model loaded (%s MB)</string>
+    <string name="stt_model_button_load">Load model</string>
+    <string name="stt_model_button_delete">Delete model</string>
+    <string name="stt_download_link">Download files</string>
+    <string name="load_stt_package">Import STT package</string>
+    <string name="load_stt_package_summary">Import a zip file with STT library and model</string>
+    <string name="load_stt_package_message">Select a .zip file containing libtranscribe.so, libonnxruntime.so, and model files.\n\nThe app will restart after import.</string>
+    <string name="stt_package_loaded">STT ready</string>
+    <string name="stt_package_button_load">Import</string>
+    <string name="stt_package_button_delete">Delete all STT files</string>
+    <string name="stt_package_error_title">Import failed</string>
+    <string name="stt_importing_title">Importing STT package</string>
+    <string name="stt_importing_starting">Starting\u2026</string>
+    <string name="stt_delete_confirm_message">This will delete all STT files and restart the app.</string>
+    <string name="stt_listening">Listening\u2026</string>
+    <string name="stt_transcribing">Transcribing\u2026</string>
+    <string name="stt_cancel">Cancel</string>
+    <string name="stt_stop">Stop</string>
+    <string name="stt_redo">Redo</string>
+    <string name="stt_voice_input_method">Voice input method</string>
+    <string name="stt_voice_input_method_summary">Choose how voice input is handled</string>
+    <string name="stt_voice_input_builtin">Built-in STT</string>
+    <string name="stt_voice_input_external">External voice IME</string>
+    <string name="stt_live_transcription">Live transcription</string>
+    <string name="stt_live_transcription_summary">Show partial results while recording</string>
+    <string name="settings_category_stt">Speech-to-text</string>
+    <string name="stt_silence_timeout">Silence timeout</string>
+    <string name="stt_silence_timeout_summary">Stop recording after silence (seconds, 0 to disable)</string>
+    <string name="stt_cleanup_server">Cleanup server</string>
+    <string name="stt_cleanup_server_summary">URL of the text cleanup server, e.g. http://192.168.1.10:8787 (empty to disable)</string>
     <!-- Preferences item for inserting space after punctuation -->
     <string name="autospace_after_punctuation">Autospace after punctuation</string>
     <!-- Description for "autospace_after_punctuation" setting -->

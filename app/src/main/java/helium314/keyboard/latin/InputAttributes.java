@@ -14,6 +14,7 @@ import helium314.keyboard.latin.common.StringUtilsKt;
 import helium314.keyboard.compat.AppWorkarounds;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.InputTypeUtils;
+import helium314.keyboard.latin.utils.SttUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -102,7 +103,8 @@ public final class InputAttributes {
                 || InputTypeUtils.isEmailVariation(variation)
                 || hasNoMicrophoneKeyOption()
                 || !RichInputMethodManager.isInitialized() // avoid crash when only using spell checker
-                || !RichInputMethodManager.getInstance().isShortcutImeReady();
+                || (!RichInputMethodManager.getInstance().isShortcutImeReady()
+                    && !SttUtils.isSTTAvailable());
         mShouldShowVoiceInputKey = !noMicrophone;
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(

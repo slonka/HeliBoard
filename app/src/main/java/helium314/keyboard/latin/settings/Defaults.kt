@@ -198,6 +198,9 @@ object Defaults {
     const val PREF_USER_COLORS = "[]"
     const val PREF_USER_MORE_COLORS = 0
     const val PREF_USER_ALL_COLORS = ""
+    const val PREF_STT_LIVE_TRANSCRIPTION = false
+    const val PREF_STT_SILENCE_TIMEOUT = 5 // seconds, 0 = disabled
+    const val PREF_STT_CLEANUP_SERVER_URL = ""
     const val PREF_SAVE_SUBTYPE_PER_APP = false
     const val PREF_SPELLCHECK_SUGGEST = true
     const val PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD = false

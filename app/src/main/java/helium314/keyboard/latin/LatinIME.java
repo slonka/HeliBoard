@@ -67,6 +67,11 @@ import helium314.keyboard.latin.utils.InlineAutofillUtils;
 import helium314.keyboard.latin.utils.InputMethodPickerKt;
 import helium314.keyboard.latin.utils.JniUtils;
 import helium314.keyboard.latin.utils.KtxKt;
+import helium314.keyboard.latin.utils.SttUtils;
+import helium314.keyboard.keyboard.VoiceInputView;
+import helium314.keyboard.stt.SttCallback;
+import helium314.keyboard.stt.SttManager;
+import helium314.keyboard.stt.SttState;
 import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.BackgroundGatheringCache;
@@ -612,8 +617,71 @@ public class LatinIME extends InputMethodService implements
         return mDictionaryFacilitator.localesAndConfidences();
     }
 
+    private void startVoiceInput() {
+        if (!SttPermissionActivity.Companion.hasRecordAudioPermission(this)) {
+            SttPermissionActivity.Companion.requestPermission(this, granted -> {
+                if (granted) startVoiceInput();
+                return Unit.INSTANCE;
+            });
+            return;
+        }
+        mKeyboardSwitcher.setVoiceInputKeyboard();
+        final VoiceInputView voiceView = mKeyboardSwitcher.getVoiceInputView();
+        if (voiceView == null) return;
+        voiceView.setOnCancelClicked(() -> {
+            SttManager.INSTANCE.cancelRecording();
+            mKeyboardSwitcher.returnFromVoiceInput();
+            return null;
+        });
+        voiceView.setOnStopClicked(() -> {
+            SttManager.INSTANCE.stopRecording();
+            return null;
+        });
+        voiceView.setOnRedoClicked(() -> {
+            SttManager.INSTANCE.cancelRecording();
+            voiceView.showRecording();
+            SttManager.INSTANCE.startRecording(createSttCallback(voiceView), LatinIME.this);
+            return null;
+        });
+        SttManager.INSTANCE.startRecording(createSttCallback(voiceView), this);
+    }
+
+    private SttCallback createSttCallback(final VoiceInputView voiceView) {
+        return new SttCallback() {
+            @Override
+            public void onPartialResult(@NonNull String text) {
+                mHandler.post(() -> voiceView.updatePartialResult(text));
+            }
+
+            @Override
+            public void onFinalResult(@NonNull String text) {
+                mHandler.post(() -> {
+                    if (!text.isEmpty()) {
+                        mInputLogic.mConnection.commitText(text, 1);
+                    }
+                    mKeyboardSwitcher.returnFromVoiceInput();
+                });
+            }
+
+            @Override
+            public void onError(@NonNull String error) {
+                mHandler.post(() -> voiceView.showError(error));
+            }
+
+            @Override
+            public void onStateChanged(@NonNull SttState state) {
+                mHandler.post(() -> {
+                    if (state == SttState.TRANSCRIBING) {
+                        voiceView.showTranscribing();
+                    }
+                });
+            }
+        };
+    }
+
     @Override
     public void onDestroy() {
+        SttManager.INSTANCE.release();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -662,6 +730,7 @@ public class LatinIME extends InputMethodService implements
     public void onInitializeInterface() {
         mDisplayContext = KtxKt.getDisplayContext(this);
         Log.d(TAG, "onInitializeInterface");
+        SttUtils.loadSttLibrary();
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
     }
 
@@ -1244,7 +1313,13 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            final String voiceMethod = mSettings.getCurrent().mVoiceInputMethod;
+            if ("builtin".equals(voiceMethod) && SttUtils.isSTTAvailable()) {
+                startVoiceInput();
+            } else {
+                mRichImm.switchToShortcutIme(this);
+            }
+            return;
         }
         InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);

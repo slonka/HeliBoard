@@ -20,6 +20,9 @@ object Links {
     const val BACKGROUND_GESTURE_DATA_WIKI = "$WIKI_URL/Background-Gesture-Data-Gathering"
     const val SWIPE_O_SCOPE = "https://codeberg.org/eclexic/swipe-o-scope"
     const val COMMUNITY_LINKS = "$GITHUB#to-community"
+    // TODO: update these URLs once the files are hosted
+    const val STT_LIB_DOWNLOAD = "https://github.com/slonka/heliboard-stt/releases/latest"
+    const val STT_MODEL_DOWNLOAD = "https://github.com/slonka/heliboard-stt/releases/latest"
 }
 
 val combiningRange = 0x300..0x35b
