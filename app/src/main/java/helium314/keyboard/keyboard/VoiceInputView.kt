@@ -10,6 +10,8 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Defaults
@@ -97,6 +99,11 @@ class VoiceInputView @JvmOverloads constructor(
         val keyboardHeight = ResourceUtils.getKeyboardHeight(resources, settingsValues)
         layoutParams = layoutParams?.apply { height = keyboardHeight }
             ?: LayoutParams(LayoutParams.MATCH_PARENT, keyboardHeight)
+        // On Android 15+ the IME is drawn behind the navigation bar, so keep the
+        // bottom content (waveform) above it instead of under the system buttons.
+        val navBarBottom = ViewCompat.getRootWindowInsets(this)
+            ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        setPadding(0, 0, 0, navBarBottom)
     }
 
     fun showRecording() {
@@ -168,5 +175,12 @@ class VoiceInputView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         stopAmplitudePolling()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val navBarBottom = ViewCompat.getRootWindowInsets(this)
+            ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        setPadding(0, 0, 0, navBarBottom)
     }
 }
