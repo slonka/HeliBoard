@@ -537,8 +537,15 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun returnFromVoiceInput() {
-        inputView?.voiceInputView?.let { it.reset(); it.isGone = true }
+        val inputView = inputView ?: return
+        voiceInput?.let { it.reset(); it.isGone = true }
         resetKeyboardStateToAlphabet()
+        // Voice input does not go through KeyboardState, so the layout never changed and
+        // resetting it to alphabet above is a no-op. Restore the views hidden by
+        // setVoiceInputKeyboard here, otherwise the IME stays shown with nothing in it and
+        // the editor only accepts input again after hiding and re-showing the keyboard.
+        setMainKeyboardFrame(Settings.getValues(), KeyboardSwitchState.OTHER)
+        inputView.root.requestLayout()
     }
 
     fun getVoiceInputView(): VoiceInputView? = inputView?.voiceInputView
