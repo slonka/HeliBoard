@@ -122,15 +122,33 @@ fun createAdvancedSettings(context: Context) = listOf(
             description = { stringResource(R.string.abbreviation_unit_milliseconds, it.toString()) }
         )
     },
-    Setting(context, Settings.PREF_SPACE_HORIZONTAL_SWIPE, R.string.show_horizontal_space_swipe) {
+    Setting(context, Settings.PREF_SPACE_SWIPE_LEFT, R.string.show_left_space_swipe) {
         val items = listOf(
+            stringResource(R.string.space_swipe_inherit_entry) to Settings.SPACE_SWIPE_INHERIT,
+            stringResource(R.string.space_swipe_open_voice_input_entry) to KeyboardActionListener.SwipeAction.OPEN_VOICE_INPUT.name,
+            stringResource(R.string.space_swipe_open_clipboard_entry) to KeyboardActionListener.SwipeAction.OPEN_CLIPBOARD.name,
+            stringResource(R.string.space_swipe_open_emoji_entry) to KeyboardActionListener.SwipeAction.OPEN_EMOJI.name,
             stringResource(R.string.space_swipe_move_cursor_entry) to KeyboardActionListener.SwipeAction.MOVE_CURSOR.name,
             stringResource(R.string.switch_language) to KeyboardActionListener.SwipeAction.SWITCH_LANGUAGE.name,
             stringResource(R.string.space_swipe_toggle_numpad_entry) to KeyboardActionListener.SwipeAction.TOGGLE_NUMPAD.name,
             stringResource(R.string.space_swipe_toggle_dpad_entry) to KeyboardActionListener.SwipeAction.TOGGLE_DPAD.name,
             stringResource(R.string.action_none) to KeyboardActionListener.SwipeAction.NONE.name,
         )
-        ListPreference(it, items, Defaults.PREF_SPACE_HORIZONTAL_SWIPE)
+        ListPreference(it, items, Settings.SPACE_SWIPE_INHERIT)
+    },
+    Setting(context, Settings.PREF_SPACE_SWIPE_RIGHT, R.string.show_right_space_swipe) {
+        val items = listOf(
+            stringResource(R.string.space_swipe_inherit_entry) to Settings.SPACE_SWIPE_INHERIT,
+            stringResource(R.string.space_swipe_open_voice_input_entry) to KeyboardActionListener.SwipeAction.OPEN_VOICE_INPUT.name,
+            stringResource(R.string.space_swipe_open_clipboard_entry) to KeyboardActionListener.SwipeAction.OPEN_CLIPBOARD.name,
+            stringResource(R.string.space_swipe_open_emoji_entry) to KeyboardActionListener.SwipeAction.OPEN_EMOJI.name,
+            stringResource(R.string.space_swipe_move_cursor_entry) to KeyboardActionListener.SwipeAction.MOVE_CURSOR.name,
+            stringResource(R.string.switch_language) to KeyboardActionListener.SwipeAction.SWITCH_LANGUAGE.name,
+            stringResource(R.string.space_swipe_toggle_numpad_entry) to KeyboardActionListener.SwipeAction.TOGGLE_NUMPAD.name,
+            stringResource(R.string.space_swipe_toggle_dpad_entry) to KeyboardActionListener.SwipeAction.TOGGLE_DPAD.name,
+            stringResource(R.string.action_none) to KeyboardActionListener.SwipeAction.NONE.name,
+        )
+        ListPreference(it, items, Settings.SPACE_SWIPE_INHERIT)
     },
     Setting(context, Settings.PREF_SPACE_VERTICAL_SWIPE, R.string.show_vertical_space_swipe) {
         val items = listOf(

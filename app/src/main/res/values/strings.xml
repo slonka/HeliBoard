@@ -970,8 +970,20 @@ New dictionary:
     <string name="show_horizontal_space_swipe">Horizontal spacebar swipe gesture</string>
     <!-- Title of the setting for vertical spacebar swipe gesture -->
     <string name="show_vertical_space_swipe">Vertical spacebar swipe gesture</string>
+    <!-- Title of the setting for left spacebar swipe gesture -->
+    <string name="show_left_space_swipe">Left spacebar swipe gesture</string>
+    <!-- Title of the setting for right spacebar swipe gesture -->
+    <string name="show_right_space_swipe">Right spacebar swipe gesture</string>
     <!-- Option for no action when (currently only used for swiping the spacebar) -->
     <string name="action_none">None</string>
+    <!-- Option to use the horizontal spacebar swipe action for this direction -->
+    <string name="space_swipe_inherit_entry">Same as horizontal swipe</string>
+    <!-- Option to open voice input when swiping the spacebar -->
+    <string name="space_swipe_open_voice_input_entry">Open voice input</string>
+    <!-- Option to open clipboard history when swiping the spacebar -->
+    <string name="space_swipe_open_clipboard_entry">Open clipboard history</string>
+    <!-- Option to open emoji when swiping the spacebar -->
+    <string name="space_swipe_open_emoji_entry">Open emoji</string>
     <!-- Option to move the cursor when swiping the spacebar -->
     <string name="space_swipe_move_cursor_entry">Move cursor</string>
     <!-- Option to toggle the numpad when swiping the spacebar -->

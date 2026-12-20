@@ -196,7 +196,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
     }
 
-    override fun onHorizontalSpaceSwipe(steps: Int): Boolean = when (Settings.getValues().mSpaceSwipeHorizontal) {
+    private fun horizontalSwipeAction(steps: Int): KeyboardActionListener.SwipeAction {
+        val values = Settings.getValues()
+        return if (steps > 0) values.mSpaceSwipeRight else values.mSpaceSwipeLeft
+    }
+
+    override fun onHorizontalSpaceSwipe(steps: Int): Boolean = when (horizontalSwipeAction(steps)) {
         KeyboardActionListener.SwipeAction.MOVE_CURSOR -> onMoveCursorHorizontally(steps)
         KeyboardActionListener.SwipeAction.SWITCH_LANGUAGE -> onLanguageSlide(steps)
         KeyboardActionListener.SwipeAction.TOGGLE_NUMPAD -> {
@@ -205,6 +210,18 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
         KeyboardActionListener.SwipeAction.TOGGLE_DPAD -> {
             toggleLayout(LayoutDirective.Utility.DPAD, latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState)
+            true
+        }
+        KeyboardActionListener.SwipeAction.OPEN_VOICE_INPUT -> {
+            onCodeInput(KeyCode.VOICE_INPUT, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+            true
+        }
+        KeyboardActionListener.SwipeAction.OPEN_CLIPBOARD -> {
+            onCodeInput(KeyCode.CLIPBOARD, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+            true
+        }
+        KeyboardActionListener.SwipeAction.OPEN_EMOJI -> {
+            onCodeInput(KeyCode.EMOJI, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
             true
         }
         else -> false

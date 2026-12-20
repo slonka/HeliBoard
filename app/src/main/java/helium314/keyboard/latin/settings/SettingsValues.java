@@ -85,6 +85,8 @@ public class SettingsValues {
     public final boolean mUseDoubleSpacePeriod;
     public final boolean mBlockPotentiallyOffensive;
     public final KeyboardActionListener.SwipeAction mSpaceSwipeHorizontal;
+    public final KeyboardActionListener.SwipeAction mSpaceSwipeLeft;
+    public final KeyboardActionListener.SwipeAction mSpaceSwipeRight;
     public final KeyboardActionListener.SwipeAction mSpaceSwipeVertical;
     public final int mLanguageSwipeDistance;
     public final int mTouchpadSensitivity;
@@ -278,6 +280,8 @@ public class SettingsValues {
                 || mInputAttributes.mIsPasswordField;
         mBottomRowScale = Settings.readBottomRowScale(prefs, isLandscape, isFolded);
         mSpaceSwipeHorizontal = Settings.readHorizontalSpaceSwipe(prefs);
+        mSpaceSwipeLeft = Settings.readLeftSpaceSwipe(prefs);
+        mSpaceSwipeRight = Settings.readRightSpaceSwipe(prefs);
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs);
         mLanguageSwipeDistance = prefs.getInt(Settings.PREF_LANGUAGE_SWIPE_DISTANCE, Defaults.PREF_LANGUAGE_SWIPE_DISTANCE);
         mTouchpadSensitivity = prefs.getInt(Settings.PREF_TOUCHPAD_SENSITIVITY,

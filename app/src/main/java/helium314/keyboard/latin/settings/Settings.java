@@ -118,6 +118,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_EMOJI_SKIN_TONE = "emoji_skin_tone";
     public static final String PREF_SPACE_HORIZONTAL_SWIPE = "horizontal_space_swipe";
     public static final String PREF_SPACE_VERTICAL_SWIPE = "vertical_space_swipe";
+    public static final String PREF_SPACE_SWIPE_LEFT = "space_swipe_left";
+    public static final String PREF_SPACE_SWIPE_RIGHT = "space_swipe_right";
+    public static final String SPACE_SWIPE_INHERIT = "inherit";
     public static final String PREF_DELETE_SWIPE = "delete_swipe_type";
     public static final String PREF_AUTOSPACE_AFTER_PUNCTUATION = "autospace_after_punctuation";
     public static final String PREF_AUTOSPACE_AFTER_SUGGESTION = "autospace_after_suggestion";
@@ -364,6 +367,30 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static KeyboardActionListener.SwipeAction readHorizontalSpaceSwipe(SharedPreferences prefs) {
         try {
             String value = prefs.getString(PREF_SPACE_HORIZONTAL_SWIPE, Defaults.PREF_SPACE_HORIZONTAL_SWIPE);
+            return KeyboardActionListener.SwipeAction.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return KeyboardActionListener.SwipeAction.NONE;
+        }
+    }
+
+    public static KeyboardActionListener.SwipeAction readLeftSpaceSwipe(SharedPreferences prefs) {
+        try {
+            String value = prefs.getString(PREF_SPACE_SWIPE_LEFT, SPACE_SWIPE_INHERIT);
+            if (value == null || SPACE_SWIPE_INHERIT.equals(value)) {
+                return readHorizontalSpaceSwipe(prefs);
+            }
+            return KeyboardActionListener.SwipeAction.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return KeyboardActionListener.SwipeAction.NONE;
+        }
+    }
+
+    public static KeyboardActionListener.SwipeAction readRightSpaceSwipe(SharedPreferences prefs) {
+        try {
+            String value = prefs.getString(PREF_SPACE_SWIPE_RIGHT, SPACE_SWIPE_INHERIT);
+            if (value == null || SPACE_SWIPE_INHERIT.equals(value)) {
+                return readHorizontalSpaceSwipe(prefs);
+            }
             return KeyboardActionListener.SwipeAction.valueOf(value);
         } catch (IllegalArgumentException e) {
             return KeyboardActionListener.SwipeAction.NONE;
