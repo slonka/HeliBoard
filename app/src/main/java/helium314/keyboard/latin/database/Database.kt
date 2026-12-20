@@ -16,6 +16,17 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
         onUpgrade(db, 0, VERSION)
     }
 
+    /**
+     * Repairs the schema of a db whose user_version already equals [VERSION], which onUpgrade can never
+     * reach: such a db keeps missing the tables it was created without (one built from another branch,
+     * or restored from a backup made there), and every gesture data query on it throws "no such table".
+     * CREATE TABLE IF NOT EXISTS makes this a no-op for a healthy db.
+     */
+    override fun onOpen(db: SQLiteDatabase) {
+        if (!db.isReadOnly)
+            db.execSQL(GestureDataDao.CREATE_TABLE)
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion <= 1) {
             db.execSQL(GestureDataDao.CREATE_TABLE)
