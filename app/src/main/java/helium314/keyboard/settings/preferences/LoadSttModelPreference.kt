@@ -26,12 +26,15 @@ import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.common.Links
+import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SttUtils
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.filePicker
 import java.io.File
 import java.io.IOException
+
+private const val TAG = "LoadSttModelPreference"
 
 @SuppressLint("ApplySharedPref")
 @Composable
@@ -52,7 +55,9 @@ fun LoadSttModelPreference(setting: Setting) {
             destFile.delete()
             tmpFile.copyTo(destFile)
             tmpFile.delete()
-        } catch (_: IOException) { }
+        } catch (e: IOException) {
+            Log.w(TAG, "failed to import stt model into $modelDir", e)
+        }
     }
 
     Preference(

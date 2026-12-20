@@ -185,8 +185,11 @@ fun createAboutSettings(context: Context) = listOf(
                 ctx.getActivity()?.contentResolver?.openOutputStream(uri)?.use { os ->
                     os.writer().use { writer ->
                         val logcat = Runtime.getRuntime().exec("logcat -d -b all *:W").inputStream.use { it.reader().readText() }
+                        val persisted = Log.getPersistentLogFiles().joinToString("\n") {
+                            runCatching { it.readText() }.getOrDefault("")
+                        }
                         val internal = Log.getLog().joinToString("\n")
-                        writer.write(logcat + "\n\n" + internal)
+                        writer.write("[warnings and errors from earlier sessions]\n$persisted\n\n[session]\n$internal\n\n[logcat]\n$logcat")
                     }
                 }
             }

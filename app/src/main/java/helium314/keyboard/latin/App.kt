@@ -27,6 +27,7 @@ class App : Application() {
         app = this
         val ctx: Context = this
         DebugFlags.init(this) // needed by several other inits, so do it first
+        Log.initPersistentLog(filesDir)
 
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings

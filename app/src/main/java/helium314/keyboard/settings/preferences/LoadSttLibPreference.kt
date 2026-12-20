@@ -29,6 +29,7 @@ import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ChecksumCalculator
+import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SttUtils
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.Setting
@@ -39,6 +40,8 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import androidx.core.content.edit
+
+private const val TAG = "LoadSttLibPreference"
 
 @SuppressLint("ApplySharedPref")
 @Composable
@@ -79,7 +82,8 @@ fun LoadSttLibPreference(setting: Setting) {
 
             val checksum = ChecksumCalculator.checksum(tmpfile) ?: ""
             tempFilePath = tmpfile.absolutePath
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            Log.w(TAG, "failed to copy picked stt library to $tmpfile", e)
             tmpfile.delete()
         }
     }
@@ -93,7 +97,9 @@ fun LoadSttLibPreference(setting: Setting) {
             otherTemporaryFile.copyTo(onnxLibFile)
             onnxLibFile.setReadOnly()
             otherTemporaryFile.delete()
-        } catch (_: IOException) { }
+        } catch (e: IOException) {
+            Log.w(TAG, "failed to import onnx runtime library into $onnxLibFile", e)
+        }
     }
 
     Preference(
@@ -159,7 +165,9 @@ fun LoadSttOnnxLibPreference(setting: Setting) {
             onnxLibFile.setReadOnly()
             otherTemporaryFile.delete()
             Runtime.getRuntime().exit(0)
-        } catch (_: IOException) { }
+        } catch (e: IOException) {
+            Log.w(TAG, "failed to import onnx runtime library into $onnxLibFile", e)
+        }
     }
 
     Preference(

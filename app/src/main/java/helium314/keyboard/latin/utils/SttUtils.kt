@@ -20,55 +20,87 @@ object SttUtils {
         private set
 
     private var sFilesDir: String? = null
+    private var sFilesDirWarningShown = false
 
     init {
-        @SuppressLint("SdCardPath")
-        var filesDir = "/data/data/" + BuildConfig.APPLICATION_ID + "/files"
-        var app: Application? = null
-        try {
-            app = Class.forName("android.app.ActivityThread")
-                .getMethod("currentApplication").invoke(null) as? Application
-        } catch (_: Exception) { }
-        if (app?.filesDir != null)
-            filesDir = app.filesDir.absolutePath
-        sFilesDir = filesDir
-
+        sFilesDir = resolveFilesDir()
         if (BuildConfig.BUILD_TYPE != "nouserlib") {
-            loadLibrary(filesDir, app)
+            loadLibrary()
         }
     }
 
-    private fun loadLibrary(filesDir: String, app: Application?) {
+    /**
+     * Loads the imported library once the device is in a state that allows it.
+     *
+     * Safe to call on every interface init: it returns immediately once the library is loaded. A device that
+     * has not been unlocked yet cannot read the stored checksum, because that pref lives in credential
+     * encrypted storage, so that case only waits for the next call instead of counting as a mismatch.
+     * Without the retry a keyboard process started before the first unlock would stay without STT for its
+     * whole lifetime.
+     */
+    @JvmStatic
+    fun loadSttLibrary() {
+        if (sHaveSttLib) return
+        loadLibrary()
+    }
+
+    private fun loadLibrary() {
+        val filesDir = sFilesDir ?: return warnNoFilesDir()
         val sttLibFile = File(filesDir, STT_LIB_FILE_NAME)
-        if (!sttLibFile.isFile) return
-        if (app == null) return
-
+        if (!sttLibFile.isFile) {
+            Log.w(TAG, "$STT_LIB_FILE_NAME is not in $filesDir, STT stays unavailable until the library is imported")
+            return
+        }
+        val app = currentApplication()
+        if (app == null) {
+            Log.w(TAG, "no application yet, cannot check the checksum of $STT_LIB_FILE_NAME, retrying later")
+            return
+        }
+        val wantedChecksum = try {
+            app.protectedPrefs().getString(Settings.PREF_STT_LIBRARY_CHECKSUM, null)
+        } catch (t: IllegalStateException) {
+            Log.w(TAG, "$STT_LIB_FILE_NAME is not loaded yet, retrying later: ${t.message}")
+            return
+        }
+        if (wantedChecksum == null) {
+            Log.w(TAG, "$STT_LIB_FILE_NAME is present but no checksum was stored for it, not loading it")
+            return
+        }
+        val checksum = try {
+            ChecksumCalculator.checksum(sttLibFile)
+        } catch (t: Throwable) {
+            Log.e(TAG, "could not read $STT_LIB_FILE_NAME to verify its checksum", t)
+            return
+        }
+        if (!TextUtils.equals(wantedChecksum, checksum)) {
+            Log.e(TAG, "checksum of $STT_LIB_FILE_NAME does not match the imported one " +
+                "(stored $wantedChecksum, file is $checksum), deleting the file")
+            sttLibFile.delete()
+            return
+        }
         try {
-            val wantedChecksum = app.protectedPrefs()
-                .getString(Settings.PREF_STT_LIBRARY_CHECKSUM, null) ?: return
-
-            val checksum = ChecksumCalculator.checksum(sttLibFile)
-            if (!TextUtils.equals(wantedChecksum, checksum)) {
-                sttLibFile.delete()
-                return
-            }
-
-            // Load ONNX runtime first if present (must be loaded before transcribe lib)
+            // ONNX runtime has to be loaded before the transcribe library
             val onnxLibFile = File(filesDir, STT_ONNX_LIB_FILE_NAME)
             if (onnxLibFile.isFile) {
                 System.load(onnxLibFile.absolutePath)
+            } else {
+                Log.w(TAG, "$STT_ONNX_LIB_FILE_NAME is missing, loading $STT_LIB_FILE_NAME may fail")
             }
             System.load(sttLibFile.absolutePath)
             sHaveSttLib = true
+            Log.i(TAG, "loaded $STT_LIB_FILE_NAME")
         } catch (t: Throwable) {
-            if (t !is IllegalStateException || t.message != "SharedPreferences in credential encrypted storage are not available until after user is unlocked")
-                Log.w(TAG, "Could not load STT library", t)
+            Log.e(TAG, "Could not load STT library", t)
         }
     }
 
     @JvmStatic
     fun modelExists(): Boolean {
-        val dir = sFilesDir ?: return false
+        val dir = sFilesDir
+        if (dir == null) {
+            warnNoFilesDir()
+            return false
+        }
         val modelDir = File(dir, STT_MODEL_DIR)
         if (!modelDir.isDirectory) return false
         return modelDir.listFiles()?.isNotEmpty() == true
@@ -79,7 +111,11 @@ object SttUtils {
 
     @JvmStatic
     fun getModelDir(): File? {
-        val dir = sFilesDir ?: return null
+        val dir = sFilesDir
+        if (dir == null) {
+            warnNoFilesDir()
+            return null
+        }
         return File(dir, STT_MODEL_DIR)
     }
 
@@ -91,9 +127,23 @@ object SttUtils {
         return "%.1f".format(totalBytes / (1024.0 * 1024.0))
     }
 
-    /** Force loading - called from LatinIME.onInitializeInterface() */
-    @JvmStatic
-    fun loadSttLibrary() {
-        // Ensures the static initializer is called
+    @SuppressLint("SdCardPath")
+    private fun resolveFilesDir(): String {
+        val app = currentApplication() ?: return "/data/data/" + BuildConfig.APPLICATION_ID + "/files"
+        return app.filesDir.absolutePath
+    }
+
+    private fun currentApplication(): Application? = try {
+        Class.forName("android.app.ActivityThread")
+            .getMethod("currentApplication").invoke(null) as? Application
+    } catch (t: Throwable) {
+        Log.w(TAG, "could not reach the application to locate the STT files", t)
+        null
+    }
+
+    private fun warnNoFilesDir() {
+        if (sFilesDirWarningShown) return
+        sFilesDirWarningShown = true
+        Log.w(TAG, "no files dir, neither the STT library nor its model can be found")
     }
 }

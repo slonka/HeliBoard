@@ -37,6 +37,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ChecksumCalculator
+import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SttUtils
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.settings.Setting
@@ -48,6 +49,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipInputStream
+
+private const val TAG = "LoadSttPackagePreference"
 
 @SuppressLint("ApplySharedPref")
 @Composable
@@ -185,7 +188,11 @@ private suspend fun extractZip(
     onFile: (String) -> Unit,
 ): String? = withContext(Dispatchers.IO) {
     try {
-        val inputStream = contentResolver.openInputStream(uri) ?: return@withContext "Could not open file"
+        val inputStream = contentResolver.openInputStream(uri)
+        if (inputStream == null) {
+            Log.e(TAG, "could not open stt package zip at $uri")
+            return@withContext "Could not open file"
+        }
         val zipStream = ZipInputStream(inputStream)
         var entry = zipStream.nextEntry
         var foundLib = false
@@ -255,6 +262,7 @@ private suspend fun extractZip(
         null // success
     } catch (e: IOException) {
         File(filesDir, SttUtils.STT_MODEL_DIR + "_new").deleteRecursively()
+        Log.e(TAG, "failed to extract stt package into $filesDir", e)
         "Failed to extract: ${e.message}"
     }
 }

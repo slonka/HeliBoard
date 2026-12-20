@@ -46,6 +46,8 @@ object SttManager {
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var pollingJob: Job? = null
     private var supportsStreaming = false
+    private var amplitudeFailureLogged = false
+    private var partialFailureLogged = false
 
     fun initEngine() {
         if (state == SttState.LOADING_MODEL || state == SttState.READY) return
@@ -54,13 +56,19 @@ object SttManager {
             return
         }
 
-        val modelDir = SttUtils.getModelDir() ?: return
+        val modelDir = SttUtils.getModelDir()
+        if (modelDir == null) {
+            Log.e(TAG, "STT model dir is unavailable, engine stays uninitialized")
+            return
+        }
         setState(SttState.LOADING_MODEL)
 
         scope.launch {
             try {
                 val handle = SttJniBridge.initEngine(modelDir.absolutePath, "auto")
                 if (handle == 0L) {
+                    Log.e(TAG, "STT engine init returned no handle for model dir ${modelDir.absolutePath} " +
+                        "(model files: ${modelDir.listFiles()?.joinToString { it.name }})")
                     withContext(Dispatchers.Main) { setState(SttState.ERROR) }
                     callback?.onError("Failed to initialize STT engine")
                     return@launch
@@ -96,6 +104,7 @@ object SttManager {
                 if (state == SttState.READY) {
                     withContext(Dispatchers.Main) { doStartRecording(liveTranscription) }
                 } else {
+                    Log.e(TAG, "engine not ready after waiting for init, state is $state")
                     cb.onError("Engine not ready (state: $state)")
                 }
             }
@@ -106,9 +115,12 @@ object SttManager {
 
     private fun doStartRecording(liveTranscription: Boolean) {
         if (engineHandle == 0L) {
+            Log.e(TAG, "no STT engine handle to start recording with, state is $state")
             callback?.onError("No engine handle")
             return
         }
+        amplitudeFailureLogged = false
+        partialFailureLogged = false
         setState(SttState.RECORDING)
         scope.launch {
             try {
@@ -135,7 +147,12 @@ object SttManager {
                                 callback?.onPartialResult(partial)
                             }
                         }
-                    } catch (_: Exception) { }
+                    } catch (e: Exception) {
+                        if (!partialFailureLogged) {
+                            partialFailureLogged = true
+                            Log.w(TAG, "could not read the partial transcription result", e)
+                        }
+                    }
                 }
             }
         }
@@ -182,7 +199,15 @@ object SttManager {
 
     fun getAmplitude(): Float {
         if (state != SttState.RECORDING || engineHandle == 0L) return 0f
-        return try { SttJniBridge.getAudioAmplitude(engineHandle) } catch (_: Exception) { 0f }
+        return try {
+            SttJniBridge.getAudioAmplitude(engineHandle)
+        } catch (e: Exception) {
+            if (!amplitudeFailureLogged) {
+                amplitudeFailureLogged = true
+                Log.w(TAG, "could not read the audio amplitude for the waveform", e)
+            }
+            0f
+        }
     }
 
     fun release() {
