@@ -24,17 +24,22 @@ object SttUtils {
     init {
         @SuppressLint("SdCardPath")
         var filesDir = "/data/data/" + BuildConfig.APPLICATION_ID + "/files"
-        var app: Application? = null
-        try {
-            app = Class.forName("android.app.ActivityThread")
-                .getMethod("currentApplication").invoke(null) as? Application
-        } catch (_: Exception) { }
+        val app = currentApplication()
         if (app?.filesDir != null)
             filesDir = app.filesDir.absolutePath
         sFilesDir = filesDir
 
         if (BuildConfig.BUILD_TYPE != "nouserlib") {
             loadLibrary(filesDir, app)
+        }
+    }
+
+    private fun currentApplication(): Application? {
+        return try {
+            Class.forName("android.app.ActivityThread")
+                .getMethod("currentApplication").invoke(null) as? Application
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -94,6 +99,13 @@ object SttUtils {
     /** Force loading - called from LatinIME.onInitializeInterface() */
     @JvmStatic
     fun loadSttLibrary() {
-        // Ensures the static initializer is called
+        if (sHaveSttLib) return
+        val dir = sFilesDir ?: return
+        synchronized(this) {
+            if (sHaveSttLib) return
+            // The first attempt in init may have failed before user unlock (credential
+            // encrypted prefs unavailable), retry once per interface init until it loads.
+            loadLibrary(dir, currentApplication())
+        }
     }
 }

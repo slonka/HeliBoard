@@ -37,32 +37,45 @@ object SttManager {
     private const val TAG = "SttManager"
     private const val PARTIAL_RESULT_POLL_MS = 2000L
 
+    @Volatile
     var state: SttState = SttState.UNINITIALIZED
         private set
 
+    @Volatile
     private var engineHandle: Long = 0L
     private var callback: SttCallback? = null
     private var appContext: Context? = null
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var pollingJob: Job? = null
+    @Volatile
     private var supportsStreaming = false
+    @Volatile
+    private var lastError: String? = null
 
     fun initEngine() {
         if (state == SttState.LOADING_MODEL || state == SttState.READY) return
         if (!SttUtils.isSTTAvailable()) {
             Log.w(TAG, "STT not available - library or model missing")
+            lastError = "STT library or model not installed"
+            setState(SttState.ERROR)
             return
         }
 
-        val modelDir = SttUtils.getModelDir() ?: return
+        val modelDir = SttUtils.getModelDir()
+        if (modelDir == null) {
+            lastError = "STT model directory unavailable"
+            setState(SttState.ERROR)
+            return
+        }
+        lastError = null
         setState(SttState.LOADING_MODEL)
 
         scope.launch {
             try {
                 val handle = SttJniBridge.initEngine(modelDir.absolutePath, "auto")
                 if (handle == 0L) {
+                    lastError = "Failed to initialize STT engine"
                     withContext(Dispatchers.Main) { setState(SttState.ERROR) }
-                    callback?.onError("Failed to initialize STT engine")
                     return@launch
                 }
                 engineHandle = handle
@@ -70,8 +83,8 @@ object SttManager {
                 withContext(Dispatchers.Main) { setState(SttState.READY) }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to init STT engine", e)
+                lastError = "Engine init failed: ${e.message}"
                 withContext(Dispatchers.Main) { setState(SttState.ERROR) }
-                callback?.onError("Engine init failed: ${e.message}")
             }
         }
     }
@@ -84,27 +97,31 @@ object SttManager {
         if (state == SttState.UNINITIALIZED || state == SttState.ERROR) {
             initEngine()
         }
-        if (state != SttState.READY) {
-            // Queue start after init completes
-            scope.launch {
-                // Wait for engine to become ready (up to 30s)
-                var waited = 0L
-                while (state == SttState.LOADING_MODEL && waited < 30_000L) {
-                    delay(100)
-                    waited += 100
-                }
-                if (state == SttState.READY) {
-                    withContext(Dispatchers.Main) { doStartRecording(liveTranscription) }
-                } else {
-                    cb.onError("Engine not ready (state: $state)")
+        when (state) {
+            SttState.READY -> doStartRecording(liveTranscription)
+            SttState.ERROR -> cb.onError(lastError ?: "STT engine not available")
+            else -> {
+                // Queue start after init completes. Also wait out an in-flight
+                // cancel/stop (redo right after cancel) instead of failing instantly.
+                scope.launch {
+                    var waited = 0L
+                    while ((state == SttState.LOADING_MODEL || state == SttState.RECORDING
+                        || state == SttState.TRANSCRIBING) && waited < 30_000L) {
+                        delay(100)
+                        waited += 100
+                    }
+                    when (state) {
+                        SttState.READY -> withContext(Dispatchers.Main) { doStartRecording(liveTranscription) }
+                        SttState.ERROR -> cb.onError(lastError ?: "STT engine failed to start")
+                        else -> cb.onError("Engine not ready (state: $state)")
+                    }
                 }
             }
-            return
         }
-        doStartRecording(liveTranscription)
     }
 
     private fun doStartRecording(liveTranscription: Boolean) {
+        if (state == SttState.RECORDING || state == SttState.TRANSCRIBING) return
         if (engineHandle == 0L) {
             callback?.onError("No engine handle")
             return
