@@ -7,9 +7,11 @@
 package helium314.keyboard.latin;
 
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.inputmethodservice.InputMethodService;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -1224,9 +1226,16 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     // doesn't work in many apps that support normal clipboard pasting, possibly just because they don't have mime types in editorInfo
-    public void commitContent(InputContentInfoCompat contentInfo, @NonNull EditorInfo editorInfo) {
+    public boolean commitContent(InputContentInfoCompat contentInfo, @NonNull EditorInfo editorInfo) {
         mIC = mParent.getCurrentInputConnection();
-        if (isConnected())
-            InputConnectionCompat.commitContent(mIC, editorInfo, contentInfo, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null);
+        if (!isConnected()) return false;
+        return InputConnectionCompat.commitContent(mIC, editorInfo, contentInfo, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null);
+    }
+
+    public boolean commitContent(@NonNull final Uri uri, @NonNull final String mimeType,
+            @NonNull final EditorInfo editorInfo) {
+        final InputContentInfoCompat contentInfo = new InputContentInfoCompat(uri,
+                new ClipDescription("clipboard", new String[]{mimeType}), null);
+        return commitContent(contentInfo, editorInfo);
     }
 }
