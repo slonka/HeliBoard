@@ -25,6 +25,15 @@ class ClipboardAdapter(
 
     var clipboardHistoryManager: ClipboardHistoryManager? = null
 
+    /** Only entries matching this text are shown, an empty query shows everything. */
+    var searchQuery: String = ""
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    val isFiltered: Boolean get() = searchQuery.isNotEmpty()
+
     var pinnedIconResId = 0
     var itemBackgroundId = 0
     var itemTypeFace: Typeface? = null
@@ -41,9 +50,27 @@ class ClipboardAdapter(
         holder.setContent(getItem(position))
     }
 
-    private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(position)
+    private var currentEntries: List<ClipboardHistoryEntry> = emptyList()
 
-    override fun getItemCount() = clipboardHistoryManager?.getHistorySize() ?: 0
+    private fun visibleEntries(): List<ClipboardHistoryEntry> {
+        val manager = clipboardHistoryManager ?: return emptyList()
+        val entries = (0 until manager.getHistorySize()).mapNotNull { manager.getHistoryEntry(it) }
+        if (searchQuery.isEmpty()) return entries
+        return entries.filter { entry ->
+            entry.text?.contains(searchQuery, ignoreCase = true) == true ||
+                entry.mimeTypes?.any { it.contains(searchQuery, ignoreCase = true) } == true
+        }
+    }
+
+    private fun getItem(position: Int): ClipboardHistoryEntry? {
+        if (position !in currentEntries.indices) currentEntries = visibleEntries()
+        return currentEntries.getOrNull(position)
+    }
+
+    override fun getItemCount(): Int {
+        currentEntries = visibleEntries()
+        return currentEntries.size
+    }
 
     inner class ViewHolder(
             view: View

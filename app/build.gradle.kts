@@ -125,6 +125,9 @@ dependencies {
     // kotlin
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
+    // screen clip OCR
+    implementation("com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.8.0")
+
     // compose
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(platform("androidx.compose:compose-bom:2025.11.01")) // newer requires minSdk 23

@@ -116,6 +116,21 @@ class ClipboardDao private constructor(private val db: Database) {
         delete(toRemove)
     }
 
+    /** The cache is sorted pinned first, then newest first, so the oldest unpinned entries go last. */
+    private fun deleteIfCountExceeded() {
+        var excess = cache.size + 1 - MAX_ENTRIES
+        if (excess <= 0) return
+        val toRemove = mutableListOf<ClipboardHistoryEntry>()
+        for (i in cache.indices.reversed()) {
+            if (excess <= 0) break
+            val entry = cache[i]
+            if (entry.isPinned) continue
+            toRemove.add(entry)
+            --excess
+        }
+        delete(toRemove)
+    }
+
     /** only public for restoring backups */
     fun insertNewEntry(timestamp: Long, pinned: Boolean, text: String?, filename: String?, mimeTypes: List<String>?, context: Context?) {
         val cv = ContentValues(5)
@@ -130,6 +145,7 @@ class ClipboardDao private constructor(private val db: Database) {
         val entry = ClipboardHistoryEntry(rowId, timestamp, pinned, text, filename, mimeTypes)
         if (filename != null && context != null)
             deleteIfSizeExceeded(context.prefs())
+        deleteIfCountExceeded()
         cache.add(entry)
         cache.sort()
         listener?.onClipInserted(cache.indexOf(entry))
@@ -247,6 +263,8 @@ class ClipboardDao private constructor(private val db: Database) {
 
     companion object {
         private const val TAG = "ClipboardDao"
+
+        const val MAX_ENTRIES = 1000
 
         private const val TABLE = "CLIPBOARD"
         // it's possible timestamp is not unique, so we use a separate ID

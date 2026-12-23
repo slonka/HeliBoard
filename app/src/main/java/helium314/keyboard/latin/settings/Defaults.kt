@@ -161,10 +161,15 @@ object Defaults {
     const val PREF_TOUCHPAD_SENSITIVITY = 50
     const val PREF_TOUCHPAD_EDGE_SCROLL = true
     const val PREF_ENABLE_CLIPBOARD_HISTORY = true
-    const val PREF_CLIPBOARD_HISTORY_RETENTION_TIME = 10 // minutes
+    const val PREF_CLIPBOARD_HISTORY_RETENTION_TIME = 121 // minutes, above 120 means no limit
     const val PREF_CLIPBOARD_HISTORY_PINNED_FIRST = true
     const val PREF_CLIPBOARD_USE_FILES = true
     const val PREF_CLIPBOARD_FILES_SIZE_LIMIT = 20 // megabytes
+    const val PREF_SCREEN_CLIP_DRAG_HOLD_MS = 500
+    const val PREF_SCREEN_CLIP_HANDLE_WIDTH_PX = 5
+    const val PREF_SCREEN_CLIP_PANEL_WIDTH_PERCENT = 62
+    const val PREF_SCREEN_CLIP_HANDLE_COLOR = 0
+    val PREF_SCREEN_CLIP_DRAG_COLOR = 0xFF4FC3F7.toInt()
     const val PREF_ADD_TO_PERSONAL_DICTIONARY = false
     @JvmField
     val PREF_NAVBAR_COLOR = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q

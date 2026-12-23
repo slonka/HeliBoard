@@ -46,6 +46,97 @@
     <string name="settings_screen_correction">Text correction</string>
     <!-- Settings screen title for advanced settings -->
     <string name="settings_screen_advanced">Advanced</string>
+    <!-- Settings screen title for screen clip settings -->
+    <string name="settings_screen_screen_clip">Screen clip</string>
+    <!-- Settings screen title for the accessibility service that shows the screen clip handle -->
+    <string name="screen_clip_service_title">Accessibility service</string>
+    <!-- Description of the screen clip accessibility service, shown in the system accessibility settings -->
+    <string name="screen_clip_service_description">Shows a handle on the right screen edge. Tap it to open the clipboard history, then use the capture button to copy a part of the screen as an image or as text.</string>
+    <!-- Name of the screen clip accessibility service, shown in the system accessibility settings -->
+    <string name="screen_clip_service_label">Screen clip</string>
+    <!-- State of the screen clip accessibility service when it is enabled -->
+    <string name="screen_clip_service_enabled">Enabled</string>
+    <!-- State of the screen clip accessibility service when it is disabled -->
+    <string name="screen_clip_service_disabled">Disabled, tap to turn it on</string>
+    <!-- Option for how long the edge handle has to be held before it can be dragged -->
+    <string name="screen_clip_hold_title">Hold to move the handle</string>
+    <!-- Option for the width of the edge handle -->
+    <string name="screen_clip_handle_width_title">Handle width</string>
+    <!-- Option for the width of the screen clip panel -->
+    <string name="screen_clip_panel_width_title">Panel width</string>
+    <!-- Option for the color of the edge handle -->
+    <string name="screen_clip_handle_color_title">Handle color</string>
+    <!-- Option for the color shown while a capture region is being selected -->
+    <string name="screen_clip_drag_color_title">Selection color</string>
+    <!-- Unit for a width in pixels -->
+    <string name="screen_clip_unit_px">%1$d px</string>
+    <!-- Unit for a width in percent -->
+    <string name="screen_clip_unit_percent">%1$d%%</string>
+    <!-- Duration the edge handle has to be held before it can be dragged, in seconds -->
+    <string name="screen_clip_hold_value">%1$.1f s</string>
+    <!-- Button to copy the selected screen region as an image -->
+    <string name="screen_clip_action_copy">Copy</string>
+    <!-- Button to extract text from the selected screen region -->
+    <string name="screen_clip_action_text">Text</string>
+    <!-- Button to close a screen clip overlay -->
+    <string name="screen_clip_action_close">Close</string>
+    <!-- Message while text is being recognized on a screen capture -->
+    <string name="screen_clip_ocr_running">Reading text...</string>
+    <!-- Title of the recognized text overlay, %1$d is the number of characters -->
+    <plurals name="screen_clip_text_title_count">
+        <item quantity="one">Recognized text - %1$d char</item>
+        <item quantity="other">Recognized text - %1$d chars</item>
+    </plurals>
+    <!-- Hint of the search field in the clipboard history -->
+    <string name="screen_clip_search_hint">Search clipboard</string>
+    <!-- Title of the floating clipboard history panel -->
+    <string name="screen_clip_panel_title">Clipboard</string>
+    <!-- Button in the floating clipboard history panel that starts a screen capture -->
+    <string name="screen_clip_panel_capture">Capture</string>
+    <!-- Button that closes the floating clipboard history panel -->
+    <string name="screen_clip_panel_close">Close</string>
+    <!-- Shown in the floating clipboard history panel when there are no entries -->
+    <string name="screen_clip_panel_empty">Nothing copied yet</string>
+    <!-- Message after an entry from the floating clipboard history panel was copied -->
+    <string name="screen_clip_panel_copied">Copied</string>
+    <!-- Message when the floating clipboard history panel cannot be shown -->
+    <string name="screen_clip_panel_failed">Couldn\'t open the clipboard</string>
+    <!-- Message when the screen clip service is used on an Android version without screenshot support -->
+    <string name="screen_clip_needs_android_11">Screen clip needs Android 11 or newer</string>
+    <!-- Message when the edge handle window cannot be shown -->
+    <string name="screen_clip_handle_failed">Couldn\'t show the edge handle</string>
+    <!-- Message when the screenshot cannot be read -->
+    <string name="screen_clip_read_failed">Couldn\'t read the screenshot</string>
+    <!-- Message when the screenshot shows a protected window -->
+    <string name="screen_clip_secure_window">That screen is protected, can\'t capture it</string>
+    <!-- Message when screenshots are taken too quickly one after another -->
+    <string name="screen_clip_slow_down">Slow down, try again</string>
+    <!-- Message when screenshot access was lost -->
+    <string name="screen_clip_access_lost">Screenshot access lost, toggle the service off and on</string>
+    <!-- Message when the display is not available for a screenshot -->
+    <string name="screen_clip_invalid_display">Display not available</string>
+    <!-- Message when a screenshot fails for an unknown reason -->
+    <string name="screen_clip_screenshot_failed">Screenshot failed</string>
+    <!-- Message when the selected capture region is too small -->
+    <string name="screen_clip_selection_too_small">Selection is too small</string>
+    <!-- Message when a capture cannot be saved -->
+    <string name="screen_clip_save_failed">Couldn\'t save the clip</string>
+    <!-- Message after a capture was copied, %1$d and %2$d are its width and height -->
+    <string name="screen_clip_copied">Copied %1$d x %2$d</string>
+    <!-- Message when copying to the clipboard fails -->
+    <string name="screen_clip_copy_failed">Couldn\'t copy</string>
+    <!-- Message when the capture selection overlay cannot be shown -->
+    <string name="screen_clip_selection_failed">Couldn\'t show the selection</string>
+    <!-- Message when text extraction fails -->
+    <string name="screen_clip_text_failed">Text extraction failed</string>
+    <!-- Message when no text was found in a capture -->
+    <string name="screen_clip_no_text">No text found</string>
+    <!-- Message when the recognized text overlay cannot be shown -->
+    <string name="screen_clip_text_show_failed">Couldn\'t show the text</string>
+    <!-- Message when there is no text to copy -->
+    <string name="screen_clip_nothing_to_copy">Nothing to copy</string>
+    <!-- Message after recognized text was copied -->
+    <string name="screen_clip_text_copied">Copied text</string>
     <!-- Settings screen title for keyboard theme settings -->
     <string name="settings_screen_theme">Theme</string>
     <!-- Settings category title for Preference/Input settings -->

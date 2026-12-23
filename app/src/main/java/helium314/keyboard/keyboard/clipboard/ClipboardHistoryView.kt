@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import helium314.keyboard.event.HapticEvent
+import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardLayoutSet
@@ -26,6 +27,7 @@ import helium314.keyboard.keyboard.internal.KeyVisualAttributes
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.ClipboardHistoryManager
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.database.ClipboardDao
@@ -56,6 +58,12 @@ class ClipboardHistoryView @JvmOverloads constructor(
     private lateinit var placeholderView: TextView
     private val toolbarKeys = mutableListOf<ImageButton>()
     private lateinit var clipboardAdapter: ClipboardAdapter
+    private lateinit var searchField: TextView
+    private lateinit var searchClose: ImageButton
+    private lateinit var bottomRowKeyboard: MainKeyboardView
+    private var editorInfo: EditorInfo? = null
+    private var searching = false
+    private var searchQuery = ""
 
     lateinit var keyboardActionListener: KeyboardActionListener
     private lateinit var clipboardHistoryManager: ClipboardHistoryManager
@@ -81,6 +89,17 @@ class ClipboardHistoryView @JvmOverloads constructor(
         setMeasuredDimension(width, height)
     }
 
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (!this::clipboardRecyclerView.isInitialized) return
+        val container = findViewById<View>(R.id.clipboard_list_container)
+        if (container.height <= 0) return
+        val params = clipboardRecyclerView.layoutParams
+        if (params.height == container.height) return
+        params.height = container.height
+        clipboardRecyclerView.layoutParams = params
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun initialize() { // needs to be delayed for access to ClipboardStrip, which is not a child of this view
         if (this::clipboardAdapter.isInitialized) return
@@ -97,6 +116,17 @@ class ClipboardHistoryView @JvmOverloads constructor(
             persistentDrawingCache = PERSISTENT_NO_CACHE
             clipboardLayoutParams.setListProperties(this)
             placeholderView = this@ClipboardHistoryView.placeholderView
+        }
+        bottomRowKeyboard = findViewById(R.id.bottom_row_keyboard)
+        searchField = findViewById<TextView>(R.id.clipboard_search_field).apply {
+            setTextColor(colors.get(ColorType.KEY_TEXT))
+            setHintTextColor(colors.get(ColorType.KEY_TEXT))
+            alpha = 0.8f
+            setOnClickListener { if (!searching) startSearch() }
+        }
+        searchClose = findViewById<ImageButton>(R.id.clipboard_search_close).apply {
+            setColorFilter(colors.get(ColorType.KEY_ICON))
+            setOnClickListener { endSearch() }
         }
         val clipboardStrip = KeyboardSwitcher.getInstance().clipboardStrip!!
         getEnabledClipboardToolbarKeys(context.prefs()).forEach {
@@ -148,6 +178,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         clipboardHistoryManager = historyManager
         initialize()
         setupToolbarKeys()
+        this.editorInfo = editorInfo
+        resetSearch()
         historyManager.prepareClipboardHistory()
         historyManager.setHistoryChangeListener(this)
         clipboardAdapter.clipboardHistoryManager = historyManager
@@ -227,18 +259,103 @@ class ClipboardHistoryView @JvmOverloads constructor(
     }
 
     override fun onClipInserted(position: Int) {
-        clipboardAdapter.notifyItemInserted(position)
-        clipboardRecyclerView.smoothScrollToPosition(position)
+        if (clipboardAdapter.isFiltered) clipboardAdapter.notifyDataSetChanged()
+        else {
+            clipboardAdapter.notifyItemInserted(position)
+            clipboardRecyclerView.smoothScrollToPosition(position)
+        }
     }
 
     override fun onClipsRemoved(position: Int, count: Int) {
-        clipboardAdapter.notifyItemRangeRemoved(position, count)
+        if (clipboardAdapter.isFiltered) clipboardAdapter.notifyDataSetChanged()
+        else clipboardAdapter.notifyItemRangeRemoved(position, count)
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {
-        clipboardAdapter.notifyItemMoved(oldPosition, newPosition)
-        clipboardAdapter.notifyItemChanged(newPosition)
-        if (newPosition < oldPosition) clipboardRecyclerView.smoothScrollToPosition(newPosition)
+        if (clipboardAdapter.isFiltered) clipboardAdapter.notifyDataSetChanged()
+        else {
+            clipboardAdapter.notifyItemMoved(oldPosition, newPosition)
+            clipboardAdapter.notifyItemChanged(newPosition)
+            if (newPosition < oldPosition) clipboardRecyclerView.smoothScrollToPosition(newPosition)
+        }
+    }
+
+    /** Shows a compact keyboard below the list and lets the user type a filter into the search field. */
+    private fun startSearch() {
+        val keyboard = buildSearchKeyboard() ?: return
+        searching = true
+        searchField.alpha = 1f
+        searchClose.visibility = View.VISIBLE
+        bottomRowKeyboard.setKeyboardActionListener(searchKeyboardListener)
+        PointerTracker.switchTo(bottomRowKeyboard)
+        bottomRowKeyboard.setKeyboard(keyboard)
+    }
+
+    private fun endSearch() {
+        resetSearch()
+        editorInfo?.let { setupBottomRowKeyboard(it, keyboardActionListener) }
+    }
+
+    /** Stops typing but keeps the filter, so the search field can be tapped again to extend it. */
+    private fun finishSearch() {
+        searching = false
+        editorInfo?.let { setupBottomRowKeyboard(it, keyboardActionListener) }
+    }
+
+    private fun resetSearch() {
+        searching = false
+        searchQuery = ""
+        if (this::searchField.isInitialized) {
+            searchField.text = ""
+            searchField.alpha = 0.8f
+        }
+        if (this::searchClose.isInitialized) searchClose.visibility = View.GONE
+        if (this::clipboardAdapter.isInitialized) clipboardAdapter.searchQuery = ""
+    }
+
+    private fun appendSearch(text: String) {
+        searchQuery += text
+        searchField.text = searchQuery
+        clipboardAdapter.searchQuery = searchQuery
+    }
+
+    private fun deleteLastSearchChar() {
+        if (searchQuery.isEmpty()) return
+        searchQuery = searchQuery.dropLast(1)
+        searchField.text = searchQuery
+        clipboardAdapter.searchQuery = searchQuery
+    }
+
+    private fun buildSearchKeyboard(): Keyboard? = runCatching {
+        val settings = Settings.getValues()
+        val width = ResourceUtils.getKeyboardWidth(context, settings)
+        val height = (ResourceUtils.getSecondaryKeyboardHeight(resources, settings) * SEARCH_KEYBOARD_HEIGHT_FRACTION).toInt()
+        val builder = KeyboardLayoutSet.Builder(context, editorInfo, null)
+        builder.setKeyboardGeometry(width, height)
+        builder.setSubtype(RichInputMethodManager.getInstance().currentSubtype)
+        builder.build().getKeyboard(KeyboardElement.ALPHABET)
+    }.getOrNull()
+
+    private val searchKeyboardListener = object : KeyboardActionListener.Adapter() {
+        override fun onPressKey(primaryCode: Int, repeatCount: Int, pointerCount: Int, hapticEvent: HapticEvent) {
+            keyboardActionListener.onPressKey(primaryCode, repeatCount, pointerCount, hapticEvent)
+        }
+
+        override fun onReleaseKey(primaryCode: Int, withSliding: Boolean) {
+            keyboardActionListener.onReleaseKey(primaryCode, withSliding)
+        }
+
+        override fun onTextInput(text: String) {
+            appendSearch(text)
+        }
+
+        override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+            when {
+                primaryCode == KeyCode.DELETE -> deleteLastSearchChar()
+                primaryCode == '\n'.code -> finishSearch()
+                primaryCode >= ' '.code -> appendSearch(String(Character.toChars(primaryCode)))
+            }
+        }
     }
 
     override fun onSharedPreferenceChanged(prefs: SharedPreferences?, key: String?) {
@@ -251,5 +368,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
             clipboardHistoryManager.sortHistoryEntries()
             clipboardAdapter.notifyDataSetChanged()
         }
+    }
+
+    private companion object {
+        const val SEARCH_KEYBOARD_HEIGHT_FRACTION = 0.6f
     }
 }

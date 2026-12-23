@@ -178,6 +178,12 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_CLIPBOARD_USE_FILES = "clipboard_histor_usey_files";
     public static final String PREF_CLIPBOARD_FILES_SIZE_LIMIT = "clipboard_history_files_size_limit";
 
+    public static final String PREF_SCREEN_CLIP_DRAG_HOLD_MS = "screen_clip_drag_hold_ms";
+    public static final String PREF_SCREEN_CLIP_HANDLE_WIDTH_PX = "screen_clip_handle_width_px";
+    public static final String PREF_SCREEN_CLIP_PANEL_WIDTH_PERCENT = "screen_clip_panel_width_percent";
+    public static final String PREF_SCREEN_CLIP_HANDLE_COLOR = "screen_clip_handle_color";
+    public static final String PREF_SCREEN_CLIP_DRAG_COLOR = "screen_clip_drag_color";
+
     public static final String PREF_ADD_TO_PERSONAL_DICTIONARY = "add_to_personal_dictionary";
     public static final String PREF_NAVBAR_COLOR = "navbar_color";
     public static final String PREF_ENABLED_SUBTYPES = "enabled_subtypes";
