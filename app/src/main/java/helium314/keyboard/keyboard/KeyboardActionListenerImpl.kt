@@ -6,7 +6,6 @@ import android.util.SparseArray
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.util.forEach
-import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.event.Event
@@ -158,12 +157,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onContent(content: InputContentInfoCompat) {
         val editorInfo = latinIME.currentInputEditorInfo
-        val editorMimeTypes = EditorInfoCompat.getContentMimeTypes(editorInfo)
-        if (editorMimeTypes.any { content.description.hasMimeType(it) }) {
-            connection.commitContent(content, editorInfo)
-        } else if (editorMimeTypes.isEmpty()) { // make the fallback optional?
-            latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
-        }
+        if (connection.commitContent(content, editorInfo)) return
+        latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
     }
 
     override fun onStartBatchInput() = latinIME.onStartBatchInput()

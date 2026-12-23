@@ -97,6 +97,13 @@ class ClipboardHistoryManager(
         else null
     }
 
+    fun getPrimaryClipUri(): Uri? {
+        if (tempPrimaryClip) return null
+        val clipData = clipboardManager.primaryClip ?: return null
+        if (clipData.itemCount == 0) return null
+        return clipData.getItemAt(0)?.uri
+    }
+
     // fallback method because in some apps there is no supported mime type and commitContend does nothing,
     // but KeyEvent.KEYCODE_PASTE for pasting from primary clip works fine
     // (actually we do change the primary clip, but (try to) revert immediately)

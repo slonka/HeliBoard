@@ -9,6 +9,7 @@ package helium314.keyboard.latin.inputlogic;
 import static helium314.keyboard.latin.common.SuggestionSpanUtilsKt.getTextWithSuggestionSpan;
 
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.text.InputType;
@@ -2624,6 +2625,10 @@ public final class InputLogic {
         // some apps ignore KeyEvent.KEYCODE_PASTE, other apps ignore CRTL+V
         // we try to deal with this by committing the text if the clipboard content is simply text,
         // and use KeyEvent.KEYCODE_PASTE otherwise except for apps that are known to ignore it
+        final Uri clipUri = mLatinIME.getClipboardHistoryManager().getPrimaryClipUri();
+        if (clipUri != null && mLatinIME.onUriInput(clipUri)) {
+            return;
+        }
         String primaryClip = mLatinIME.getClipboardHistoryManager().getPrimaryClipIfText();
         if (primaryClip != null) {
             mConnection.commitText(primaryClip, 1);
