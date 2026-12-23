@@ -45,7 +45,11 @@ object SttManager {
     private var engineHandle: Long = 0L
     private var callback: SttCallback? = null
     private var appContext: Context? = null
-    private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private var scope = CoroutineScope(Dispatchers.IO.limitedParallelism(1) + SupervisorJob())
+    @Volatile
+    private var generation = 0
+    @Volatile
+    private var startQueued = false
     private var pollingJob: Job? = null
     @Volatile
     private var supportsStreaming = false
@@ -106,6 +110,8 @@ object SttManager {
             SttState.READY -> doStartRecording(liveTranscription)
             SttState.ERROR -> cb.onError(lastError ?: "STT engine not available")
             else -> {
+                if (startQueued) return
+                startQueued = true
                 // Queue start after init completes. Also wait out an in-flight
                 // cancel/stop (redo right after cancel) instead of failing instantly.
                 scope.launch {
@@ -115,6 +121,7 @@ object SttManager {
                         delay(100)
                         waited += 100
                     }
+                    startQueued = false
                     when (state) {
                         SttState.READY -> withContext(Dispatchers.Main) { doStartRecording(liveTranscription) }
                         SttState.ERROR -> cb.onError(lastError ?: "STT engine failed to start")
@@ -176,6 +183,7 @@ object SttManager {
         pollingJob?.cancel()
         pollingJob = null
         setState(SttState.TRANSCRIBING)
+        val gen = generation
 
         scope.launch {
             try {
@@ -183,13 +191,13 @@ object SttManager {
                 val result = CleanupClient.cleanupIfEnabled(appContext, raw)
                 withContext(Dispatchers.Main) {
                     setState(SttState.READY)
-                    callback?.onFinalResult(result)
+                    if (gen == generation) callback?.onFinalResult(result)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to stop recording", e)
                 withContext(Dispatchers.Main) {
                     setState(SttState.READY)
-                    callback?.onError("Transcription failed: ${e.message}")
+                    if (gen == generation) callback?.onError("Transcription failed: ${e.message}")
                 }
             }
         }
@@ -197,6 +205,7 @@ object SttManager {
 
     fun cancelRecording() {
         if (state != SttState.RECORDING && state != SttState.TRANSCRIBING) return
+        generation++
         pollingJob?.cancel()
         pollingJob = null
 
@@ -224,6 +233,8 @@ object SttManager {
     }
 
     fun release() {
+        generation++
+        startQueued = false
         pollingJob?.cancel()
         pollingJob = null
         if (engineHandle != 0L) {
@@ -238,7 +249,7 @@ object SttManager {
         appContext = null
         setState(SttState.UNINITIALIZED)
         scope.cancel()
-        scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        scope = CoroutineScope(Dispatchers.IO.limitedParallelism(1) + SupervisorJob())
     }
 
     private fun setState(newState: SttState) {

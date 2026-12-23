@@ -173,8 +173,10 @@ class VoiceInputView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        val wasPolling = polling
         super.onDetachedFromWindow()
         stopAmplitudePolling()
+        if (wasPolling) onCancelClicked?.invoke()
     }
 
     override fun onAttachedToWindow() {

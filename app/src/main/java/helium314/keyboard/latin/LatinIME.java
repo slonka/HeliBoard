@@ -621,6 +621,9 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void startVoiceInput() {
+        final SttState sttState = SttManager.INSTANCE.getState();
+        if (sttState == SttState.RECORDING || sttState == SttState.TRANSCRIBING
+                || sttState == SttState.LOADING_MODEL) return;
         if (!SttPermissionActivity.Companion.hasRecordAudioPermission(this)) {
             SttPermissionActivity.Companion.requestPermission(this, granted -> {
                 if (granted) startVoiceInput();
