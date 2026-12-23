@@ -41,7 +41,10 @@ object SttUtils {
     @JvmStatic
     fun loadSttLibrary() {
         if (sHaveSttLib) return
-        loadLibrary()
+        synchronized(this) {
+            if (sHaveSttLib) return
+            loadLibrary()
+        }
     }
 
     private fun loadLibrary() {
