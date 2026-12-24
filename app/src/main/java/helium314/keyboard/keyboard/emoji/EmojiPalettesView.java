@@ -22,6 +22,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
@@ -190,6 +192,7 @@ public final class EmojiPalettesView extends LinearLayout
     private static SingleDictionaryFacilitator sDictionaryFacilitator;
 
     private boolean initialized = false;
+    private boolean mInsetsRetryPosted = false;
     private final Colors mColors;
     private final EmojiLayoutParams mEmojiLayoutParams;
     private LinearLayout mTabStrip;
@@ -217,6 +220,30 @@ public final class EmojiPalettesView extends LinearLayout
         mEmojiCategory = new EmojiCategory(context, layoutSet, emojiPalettesViewAttr);
         emojiPalettesViewAttr.recycle();
         setFitsSystemWindows(true);
+    }
+
+    private void applySystemBarPadding() {
+        if (Settings.getValues().mIsFloatingKeyboard) return;
+        final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(this);
+        if (insets == null) {
+            if (!mInsetsRetryPosted) {
+                mInsetsRetryPosted = true;
+                post(() -> {
+                    mInsetsRetryPosted = false;
+                    applySystemBarPadding();
+                });
+            }
+            return;
+        }
+        final var systemBarInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+        setPadding(systemBarInsets.left, getPaddingTop(), systemBarInsets.right, systemBarInsets.bottom);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        applySystemBarPadding();
     }
 
     @Override
@@ -358,6 +385,7 @@ public final class EmojiPalettesView extends LinearLayout
 
     public void startEmojiPalettes(final KeyVisualAttributes keyVisualAttr,
                final EditorInfo editorInfo, final KeyboardActionListener keyboardActionListener) {
+        applySystemBarPadding();
         initialize();
 
         setupBottomRowKeyboard(editorInfo, keyboardActionListener);

@@ -12,6 +12,8 @@ import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.Keyboard
@@ -61,6 +63,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
     private lateinit var searchField: TextView
     private lateinit var searchClose: ImageButton
     private lateinit var bottomRowKeyboard: MainKeyboardView
+    private var mInsetsRetryPosted = false
     private var editorInfo: EditorInfo? = null
     private var searching = false
     private var searchQuery = ""
@@ -80,12 +83,35 @@ class ClipboardHistoryView @JvmOverloads constructor(
         fitsSystemWindows = true
     }
 
+    private fun applySystemBarPadding() {
+        if (Settings.getValues().mIsFloatingKeyboard) return
+        val insets = ViewCompat.getRootWindowInsets(this)
+        if (insets == null) {
+            if (!mInsetsRetryPosted) {
+                mInsetsRetryPosted = true
+                post {
+                    mInsetsRetryPosted = false
+                    applySystemBarPadding()
+                }
+            }
+            return
+        }
+        val systemBarInsets = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        setPadding(systemBarInsets.left, paddingTop, systemBarInsets.right, systemBarInsets.bottom)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        applySystemBarPadding()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val res = context.resources
         // The main keyboard expands to the entire this {@link KeyboardView}.
         val width = ResourceUtils.getKeyboardWidth(context, Settings.getValues()) + paddingLeft + paddingRight
         val height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues()) + paddingTop + paddingBottom
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
         setMeasuredDimension(width, height)
     }
 
@@ -175,6 +201,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             editorInfo: EditorInfo,
             keyboardActionListener: KeyboardActionListener
     ) {
+        applySystemBarPadding()
         clipboardHistoryManager = historyManager
         initialize()
         setupToolbarKeys()
