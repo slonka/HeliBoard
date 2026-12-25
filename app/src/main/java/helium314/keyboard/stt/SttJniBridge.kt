@@ -4,7 +4,7 @@ package helium314.keyboard.stt
 /**
  * JNI bridge to the transcribe-rs native library.
  * The actual .so is built in a separate repository and imported by the user.
- * Function signatures define the contract between HeliBoard and the native library.
+ * Function signatures define the contract between Sloboard and the native library.
  */
 object SttJniBridge {
     /** Initialize engine with model path and engine type. Returns a context handle. */

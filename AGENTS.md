@@ -1,4 +1,10 @@
-# HeliBoard fork notes
+# Sloboard fork notes
+
+- Application id is `slonka.sloboard`, so it installs side-by-side with upstream HeliBoard (`helium314.keyboard`).
+- Kotlin packages and namespace stay `helium314.keyboard.*` to keep upstream merges clean.
+- SDK lives in `tmp/android-sdk`; point `sdk.dir` there in `local.properties`.
+- `tools/release.py` pulls upstream Weblate translations and reapplies the Sloboard name to app-name strings.
+- Moving the checkout: update `sdk.dir` in every `local.properties`, then run `git worktree repair`.
 
 ## Device installs and app-data backup
 

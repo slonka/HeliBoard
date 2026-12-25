@@ -5,6 +5,7 @@ import subprocess
 import sys
 import zipfile
 import hashlib
+import re
 from urllib.request import urlretrieve
 
 
@@ -35,6 +36,36 @@ def update_translations():
     if b"?? app/src/main/res/values" in result.stdout:
         print("new translation(s) found, add it to locales_config.xml")
     os.remove(zip_file_name)
+
+
+# upstream Weblate translations still use the HeliBoard name, reapply Sloboard for app-name strings
+def reapply_app_name():
+    keys = ("ime_settings", "spell_checker_service_name", "android_spell_checker_settings",
+            "gesture_data_background_gathering_info_message", "show_setup_wizard_icon_summary")
+    pattern = re.compile(r'(<string name="(' + "|".join(keys) + r')"[^>]*>)(.*?)(</string>)', re.DOTALL)
+    res_dir = "app/src/main/res"
+    for name in os.listdir(res_dir):
+        if not name.startswith("values"):
+            continue
+        path = os.path.join(res_dir, name, "strings.xml")
+        if not os.path.isfile(path):
+            continue
+        with open(path) as f:
+            content = f.read()
+        content = pattern.sub(lambda m: m.group(1) + re.sub(r"(?i)heliboard", "Sloboard", m.group(3)) + m.group(4), content)
+        with open(path, "w") as f:
+            f.write(content)
+    meta_dir = "fastlane/metadata/android"
+    for locale in os.listdir(meta_dir):
+        for name in os.listdir(os.path.join(meta_dir, locale)):
+            if not name.endswith(".txt"):
+                continue
+            path = os.path.join(meta_dir, locale, name)
+            with open(path) as f:
+                content = f.read()
+            content = re.sub(r"(?i)heliboard", "Sloboard", content)
+            with open(path, "w") as f:
+                f.write(content)
 
 
 # git diff to make sure default strings are the same
@@ -171,6 +202,7 @@ def main():
     check_git()
     update_translations()
     check_default_values_diff()
+    reapply_app_name()
     update_dict_list()
     update_khipro_mappings()
     check_changelog()

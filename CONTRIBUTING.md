@@ -1,11 +1,11 @@
-# NOTICE
+# Sloboard
 
-**Currently it's not possible to open PRs. This is because I want to deal with existing PRs before migrating to Codeberg (https://github.com/HeliBorg/HeliBoard/issues/378), and this doesn't work for me while new PRs are coming in.**
-Will re-open probably in (late) October or November.
+Sloboard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard).
+Open issues and PRs against Sloboard here; upstream HeliBoard has its own guidelines and issue tracker.
 
 # Getting Started
 
-HeliBoard project is based on Gradle and Android Gradle Plugin. To get started, you can install [Android Studio](https://developer.android.com/studio), and import project 'from Version Control / Git / Github' by providing this git repository [URL](https://github.com/HeliBorg/HeliBoard) (or git SSH [URL](git@github.com:Helium314/heliboard.git)).
+Sloboard project is based on Gradle and Android Gradle Plugin. To get started, you can install [Android Studio](https://developer.android.com/studio), and import project 'from Version Control / Git / Github' by providing this git repository [URL](https://github.com/slonka/sloboard) (or git SSH [URL](git@github.com:slonka/sloboard.git)).
 Of course you can also use any other compatible IDE, or work with text editor and command line.
 Once everything is up correctly, you're ready to go!
 
@@ -13,7 +13,7 @@ If you have difficulties implementing some functionality, you're welcome to ask 
 
 # About the Code
 
-HeliBoard is based on AOSP keyboard, and in many places still contains mostly the original code. There are some extensions, and some parts have been replaced completely.
+Sloboard is based on AOSP keyboard, and in many places still contains mostly the original code. There are some extensions, and some parts have been replaced completely.
 When working on this app, you will likely notice its rather large size, and quite different code styles and often ancient comments and _TODO_s, where the latter are typically untouched since AOSP times.
 Unfortunately a lot of the old code is hard to read or to fully understand with all of its intended (and unintended) consequences.
 
@@ -45,11 +45,11 @@ What will likely take some time (depends very much on how much other stuff is co
 
 ## Recommended
 
-If you want to contribute, it's a good idea to make sure your idea is actually wanted in HeliBoard.
+If you want to contribute, it's a good idea to make sure your idea is actually wanted in Sloboard.
 Best check related issues before you start working on a PR. If the issue has the [labels](https://github.com/HeliBorg/HeliBoard/labels) [_PR_](https://github.com/HeliBorg/HeliBoard/labels/PR) or [_contributor needed_](https://github.com/HeliBorg/HeliBoard/issues?q=label%3A%22contributor%20needed%22) (even closed ones), contributions are wanted. If you don't find a related issue, it's recommended to open one, but ultimately it's your choice.
 Asking before starting a PR may help you for getting pointers to potentially relevant code, and deciding how to implement your desired changes.
 
-HeliBoard is a complex application and used by users with a large variety of opinions on how things should be.
+Sloboard is a complex application and used by users with a large variety of opinions on how things should be.
 When contributing to the app, please:
 * Be careful when modifying core components, as it's easy to trigger unintended consequences
 * When introducing a feature or change that might not be wanted by everyone, make it optional
@@ -61,7 +61,7 @@ When contributing to the app, please:
 * When you fix a bug without opening an issue, please provide a way to reproduce the bug (see [bug report template](.github/ISSUE_TEMPLATE/bug_report.md))
 * Noticeable adjustments (keyboard UI, default layouts, ...) should either provide a benefit for everyone, or be optional.
 * If your contribution contains code that is not your own, provide a link to the source
-  * This is especially relevant to be sure the code's license is compatible to HeliBoard's GPL3
+  * This is especially relevant to be sure the code's license is compatible to Sloboard's GPL3
   * Note that with LLM generated PRs you might add code with an incompatible license. Better make sure the LLM you're using is trained only with GPL3 compatible code.
 
 Further things to consider (though irrelevant for most PRs):
